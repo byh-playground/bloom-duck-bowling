@@ -22,11 +22,18 @@ import { DUEL_SCORE_GOAL } from '../domain/duel.mjs';
 import { DUEL_SPECIAL_KILLS } from '../domain/duel-pins.mjs';
 import { duckAimOpen, duckDashOpen } from '../domain/duck-recoil.mjs';
 import { renderThrowPad } from '../presentation/throw-pad.mjs';
+import { firstRunHint } from './first-run.mjs';
+import { campaignHUD, createDiagnosticSampler } from './campaign-hud.mjs';
+import { augmentSynergy } from './augment-guide.mjs';
+import { LOCALE, t } from './locale.mjs';
 const SHOT_LABELS = {
-    basic: ['기본 공', '균형'],
-    heavy: ['무거운 공', '강한 충돌'],
-    rubber: ['고무 공', '강한 벽 반사'],
-    spinner: ['회전 공', '깊은 훅'],
+    basic: [t({ ko: '기본 공', en: 'Basic ball' }), t({ ko: '균형', en: 'Balanced' })],
+    heavy: [t({ ko: '무거운 공', en: 'Heavy ball' }), t({ ko: '강한 충돌', en: 'Strong impact' })],
+    rubber: [
+        t({ ko: '고무 공', en: 'Rubber ball' }),
+        t({ ko: '강한 벽 반사', en: 'High rebound' }),
+    ],
+    spinner: [t({ ko: '회전 공', en: 'Spin ball' }), t({ ko: '깊은 훅', en: 'Deep hook' })],
 };
 const TRANSFER_NOTICE_MS = 2000;
 // QA can supply a real-physics driver and faster clock; the shipped entry uses defaults.
@@ -115,8 +122,8 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     const bowlerSelect = $('bowler-select');
     if (!showcaseDemo && BOWLERS.length > 1) {
         bowlerSelect.replaceChildren(
-            ...BOWLERS.map(({ id, label }) => {
-                const option = message('option', label);
+            ...BOWLERS.map(({ id, labelText }) => {
+                const option = message('option', t(labelText));
                 option.value = id;
                 return option;
             }),
@@ -124,16 +131,18 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         bowlerSelect.value = DEFAULT_BOWLER;
         $('bowler-picker').hidden = false;
     }
-    const newGame = (route, unlocks) =>
+    const newGame = (route, unlocks, openingGuide) =>
         new CampaignGame(seed ?? 42, {
             route,
             unlocks,
             bowler: bowlerSelect.value || DEFAULT_BOWLER,
             expedition: true,
+            openingGuide,
             onEvent: audio
-                ? (kind, impulse) => {
+                ? (kind, impulse, feedbackStrength) => {
                       const strength =
-                          impulse === undefined ? 1 : Math.min(1, 0.35 + impulse / 500);
+                          feedbackStrength ??
+                          (impulse === undefined ? 1 : Math.min(1, 0.35 + impulse / 500));
                       audio.play(kind, strength);
                   }
                 : undefined,
@@ -150,11 +159,23 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         displayedShot,
         showcaseOpen = false,
         mutedBeforeShowcase = false;
+    audio?.setMuted(profile.muted ?? false);
     let duel = null;
+    let guideActive = false;
+    let personalBests = [];
     let campaignKeys;
     let moveX = 0;
     let moveY = 0;
     const inputMetrics = [];
+    const sampleDiagnostics = createDiagnosticSampler();
+    const diagnostics = $('summary');
+    let lastPublishedProfile;
+    function publishProfile() {
+        if (profile !== lastPublishedProfile) {
+            diagnostics.dataset.profile = JSON.stringify(profile);
+            lastPublishedProfile = profile;
+        }
+    }
     const matchPlayer = (match = duel?.match) => match?.game.players[match.side] ?? game;
     const canPlay = () => {
         const match = duel?.match;
@@ -233,17 +254,35 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     function persistRun() {
         if (showcaseDemo || recorded || !game) return [];
         const previousUnlocks = profile.unlocks;
+        const previous = profile.mapRecords?.[game.route];
         profile = recordRun(profile, {
             stage: game.stageIndex + 1,
             won: game.phase === 'won',
             total: game.expedition?.roomCount ?? STAGES.length,
+            route: game.route,
+            cleared: game.stageClears,
+            kills: game.stats.kills,
+            combo: game.scoring.best,
+            strikes: game.scoring.strikes,
+            elapsedMs: Math.round(game.elapsed * 1000),
         });
+        const current = profile.mapRecords[game.route];
+        personalBests = [
+            ['bestCleared', t({ ko: '구역', en: 'Areas' })],
+            ['bestKills', t({ ko: '핀 처치', en: 'Pins knocked down' })],
+            ['bestCombo', t({ ko: '콤보', en: 'Combo' })],
+            ['bestStrikes', t({ ko: '스트라이크', en: 'Strikes' })],
+        ]
+            .filter(([key]) => current[key] > (previous?.[key] ?? 0))
+            .map(([, label]) => label);
+        if (current.bestWinMs && (!previous?.bestWinMs || current.bestWinMs < previous.bestWinMs))
+            personalBests.push(t({ ko: '완주 시간', en: 'Clear time' }));
         recorded = true;
         saveFailed = saveProfile(storage, profile) === false;
         return ROUTES.filter(
             (route) =>
                 !isRouteUnlocked(route, previousUnlocks) && isRouteUnlocked(route, profile.unlocks),
-        ).map((route) => route.unlockNotice);
+        ).map((route) => t(route.unlockNoticeText));
     }
     function clearInput() {
         movement.reset();
@@ -274,9 +313,14 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     function startRun(route) {
         clearInput();
         inputMetrics.length = 0;
-        game = newGame(route, profile.unlocks);
+        sampleDiagnostics.reset();
+        guideActive = !showcaseDemo && route === 'grove' && !profile.introComplete;
+        game = newGame(route, profile.unlocks, guideActive);
+        input.keyAngle = -Math.PI / 2;
+        input.keyPower = 0.7;
         displayedShot = undefined;
         recorded = false;
+        personalBests = [];
         overlayKey = '';
         setScreen('game');
         update();
@@ -285,7 +329,30 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             loop.start();
         }
     }
+    function completeGuide() {
+        if (!guideActive) return;
+        guideActive = false;
+        if (game) game.openingGuide = false;
+        profile = { ...profile, introComplete: true };
+        saveFailed = saveProfile(storage, profile) === false;
+    }
+    function renderGuide(s) {
+        if (guideActive && s?.stageIndex > 0) completeGuide();
+        const hint = guideActive ? firstRunHint(s) : null;
+        $('first-run-guide').hidden = !hint;
+        if (hint) setText($('first-run-text'), t(hint.text));
+        if (hint?.target && !menuPage && !showcaseOpen)
+            gameScreen.dataset.guideTarget = hint.target;
+        else delete gameScreen.dataset.guideTarget;
+    }
+    $('first-run-skip').addEventListener('click', () => {
+        completeGuide();
+        update();
+        canvas.focus({ preventScroll: true });
+    });
     function leaveRun() {
+        guideActive = false;
+        renderGuide(null);
         const unlockNotices = game.elapsed > 1 ? persistRun() : [];
         clearInput();
         game = null;
@@ -353,15 +420,29 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         if (menuPage || (match ? match.finished : !game || ['won', 'lost'].includes(game.phase)))
             return;
         const page = {
-            title: match && !match.practice ? '대전 메뉴' : '일시정지',
+            title:
+                match && !match.practice
+                    ? t({ ko: '대전 메뉴', en: 'Duel menu' })
+                    : t({ ko: '일시정지', en: 'Paused' }),
             parent: null,
             render(o) {
-                const resume = button('계속하기', backFromMenu, 'primary');
-                if (match && !match.practice) o.append(message('p', '대전은 계속 진행돼요.'));
+                const resume = button(t({ ko: '계속하기', en: 'Resume' }), backFromMenu, 'primary');
+                if (match && !match.practice)
+                    o.append(
+                        message(
+                            'p',
+                            t({
+                                ko: '대전은 계속 진행돼요.',
+                                en: 'The duel continues while this menu is open.',
+                            }),
+                        ),
+                    );
                 o.append(
                     resume,
-                    button('설정', () => openSettings(page)),
-                    button('이번 판 끝내기', () => confirmEndRun(page)),
+                    button(t({ ko: '설정', en: 'Settings' }), () => openSettings(page)),
+                    button(t({ ko: '이번 판 끝내기', en: 'End this run' }), () =>
+                        confirmEndRun(page),
+                    ),
                 );
                 return resume;
             },
@@ -370,28 +451,56 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     }
     function openSettings(parent) {
         const page = {
-            title: '설정',
+            title: t({ ko: '설정', en: 'Settings' }),
             parent,
-            focusOnBack: '설정',
+            focusOnBack: t({ ko: '설정', en: 'Settings' }),
             render(o) {
-                const controls = button('조작법', () => openControls(page));
+                const controls = button(t({ ko: '조작법', en: 'Controls' }), () =>
+                    openControls(page),
+                );
                 o.append(controls);
+                if (!game && !duel?.match) {
+                    o.append(
+                        button(LOCALE.locale === 'ko' ? 'Language: English' : '언어: 한국어', () =>
+                            LOCALE.choose(LOCALE.locale === 'ko' ? 'en' : 'ko'),
+                        ),
+                    );
+                    const guide = button(
+                        profile.introComplete
+                            ? t({ ko: '첫 플레이 안내 켜기', en: 'Enable first-play guide' })
+                            : t({ ko: '첫 플레이 안내 끄기', en: 'Disable first-play guide' }),
+                        () => {
+                            profile = { ...profile, introComplete: !profile.introComplete };
+                            saveFailed = saveProfile(storage, profile) === false;
+                            guide.textContent = profile.introComplete
+                                ? t({ ko: '첫 플레이 안내 켜기', en: 'Enable first-play guide' })
+                                : t({ ko: '첫 플레이 안내 끄기', en: 'Disable first-play guide' });
+                        },
+                    );
+                    o.append(guide);
+                }
                 if (audio) {
-                    const sound = button('소리', () => {
+                    const sound = button(t({ ko: '소리', en: 'Sound' }), () => {
                         audio.setMuted(!audio.muted);
+                        profile = { ...profile, muted: audio.muted };
+                        saveFailed = saveProfile(storage, profile) === false;
                         updateSoundToggle();
                     });
                     const updateSoundToggle = () => {
                         sound.setAttribute('aria-pressed', String(!audio.muted));
-                        sound.textContent = audio.muted ? '소리 꺼짐' : '소리 켜짐';
+                        sound.textContent = audio.muted
+                            ? t({ ko: '소리 꺼짐', en: 'Sound off' })
+                            : t({ ko: '소리 켜짐', en: 'Sound on' });
                     };
-                    sound.setAttribute('aria-label', '소리');
+                    sound.setAttribute('aria-label', t({ ko: '소리', en: 'Sound' }));
                     updateSoundToggle();
                     o.append(sound);
                 }
                 o.append(
-                    button('기록과 해금', () => openRecords(page)),
-                    button('돌아가기', backFromMenu, 'subtle'),
+                    button(t({ ko: '기록과 해금', en: 'Records & unlocks' }), () =>
+                        openRecords(page),
+                    ),
+                    button(t({ ko: '돌아가기', en: 'Back' }), backFromMenu, 'subtle'),
                 );
                 return controls;
             },
@@ -400,21 +509,27 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     }
     function openControls(parent) {
         showMenu({
-            title: '조작법',
+            title: t({ ko: '조작법', en: 'Controls' }),
             parent,
-            focusOnBack: '조작법',
+            focusOnBack: t({ ko: '조작법', en: 'Controls' }),
             render(o) {
                 o.append(
                     message(
                         'p',
-                        '터치: 왼쪽 방향 패드를 길게 누르면 연속 대시. 오른쪽에서 밀고 놓으면 투구, 끝을 휘면 훅.',
+                        t({
+                            ko: '터치: 왼쪽 방향 패드를 길게 누르면 연속 대시. 오른쪽에서 밀고 놓으면 투구, 끝을 휘면 훅.',
+                            en: 'Touch: Hold the left direction pad to dash repeatedly. Swipe and release on the right to roll; bend the end for a hook.',
+                        }),
                     ),
                     message(
                         'p',
-                        '키보드: WASD로 대시. 경기장이나 투구 영역에 초점을 두고 방향키로 조준, Space 또는 Enter로 투구.',
+                        t({
+                            ko: '키보드: WASD로 대시. 경기장이나 투구 영역에 초점을 두고 방향키로 조준, Space 또는 Enter로 투구.',
+                            en: 'Keyboard: WASD to dash. Focus the court or roll pad, aim with arrow keys, and roll with Space or Enter.',
+                        }),
                     ),
                 );
-                const back = button('돌아가기', backFromMenu, 'primary');
+                const back = button(t({ ko: '돌아가기', en: 'Back' }), backFromMenu, 'primary');
                 o.append(back);
                 return back;
             },
@@ -423,20 +538,30 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     function confirmEndRun(parent) {
         const isDuel = Boolean(duel?.match);
         showMenu({
-            title: '이번 판을 끝낼까요?',
+            title: t({ ko: '이번 판을 끝낼까요?', en: 'End this run?' }),
             parent,
-            focusOnBack: '이번 판 끝내기',
+            focusOnBack: t({ ko: '이번 판 끝내기', en: 'End this run' }),
             render(o) {
-                const cancel = button('취소', backFromMenu, 'primary');
+                const cancel = button(t({ ko: '취소', en: 'Cancel' }), backFromMenu, 'primary');
                 o.append(
                     message(
                         'p',
                         isDuel
-                            ? '경기를 끝내고 대전 선택으로 돌아가요.'
-                            : '지금 도전은 이어 할 수 없어요. 끝내면 맵 선택으로 돌아가요.',
+                            ? t({
+                                  ko: '경기를 끝내고 대전 선택으로 돌아가요.',
+                                  en: 'End the match and return to duel modes.',
+                              })
+                            : t({
+                                  ko: '지금 도전은 이어 할 수 없어요. 끝내면 맵 선택으로 돌아가요.',
+                                  en: 'This run cannot be resumed. Ending it returns you to map selection.',
+                              }),
                     ),
                     cancel,
-                    button('끝내기', isDuel ? duel.exit : leaveRun, 'danger'),
+                    button(
+                        t({ ko: '끝내기', en: 'End run' }),
+                        isDuel ? duel.exit : leaveRun,
+                        'danger',
+                    ),
                 );
                 return cancel;
             },
@@ -444,9 +569,9 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     }
     function openRecords(parent = null) {
         const page = {
-            title: '기록과 해금',
+            title: t({ ko: '기록과 해금', en: 'Records & unlocks' }),
             parent,
-            focusOnBack: '기록과 해금',
+            focusOnBack: t({ ko: '기록과 해금', en: 'Records & unlocks' }),
             render(o) {
                 return renderRecords(o, page);
             },
@@ -455,43 +580,103 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     }
     function renderRecords(o, page) {
         o.append($('game-intro').content.cloneNode(true));
-        o.append(message('p', `최고 ${profile.bestStage}구역 · 완주 ${profile.wins}회`));
+        o.append(
+            message(
+                'p',
+                t({
+                    ko: `최고 ${profile.bestStage}구역 · 완주 ${profile.wins}회`,
+                    en: `Best area ${profile.bestStage} · Clears ${profile.wins}`,
+                }),
+            ),
+        );
         const spinner = profile.unlocks.includes('spinner');
         const unlockSummary = [
-            spinner ? '회전 공: 다음 판부터 등장' : '3구역 도달: 회전 공 해금',
+            spinner
+                ? t({
+                      ko: '회전 공: 다음 판부터 등장',
+                      en: 'Spin ball: available from your next run',
+                  })
+                : t({ ko: '3구역 도달: 회전 공 해금', en: 'Reach area 3 to unlock the spin ball' }),
             ...ROUTES.filter((route) => route.unlock).map((route) =>
                 isRouteUnlocked(route, profile.unlocks)
-                    ? `${route.label}: 열림`
-                    : `${route.unlockAt}구역 도달: ${route.label} 해금`,
+                    ? t({
+                          ko: `${t(route.labelText)}: 열림`,
+                          en: `${t(route.labelText)}: Unlocked`,
+                      })
+                    : t({
+                          ko: `${route.unlockAt}구역 도달: ${t(route.labelText)} 해금`,
+                          en: `Reach area ${route.unlockAt}: unlock ${t(route.labelText)}`,
+                      }),
             ),
         ];
         o.append(message('small', unlockSummary.join('\n')));
-        if (game?.augments.length) {
-            const names = game.augments.map((id) => AUGMENTS.find((a) => a.id === id)?.name || id);
-            o.append(message('small', '이번 판 증강: ' + names.join(' · ')));
+        for (const route of ROUTES) {
+            const best = profile.mapRecords?.[route.id];
+            if (!best?.runs) continue;
+            o.append(
+                message(
+                    'p',
+                    t({
+                        ko: `${t(route.labelText)} · ${best.bestCleared}/${route.trail.length} 구역 · 최고 ${best.bestCombo}콤보 · 스트라이크 ${best.bestStrikes}회`,
+                        en: `${t(route.labelText)} · Areas ${best.bestCleared}/${route.trail.length} · Best combo ${best.bestCombo} · Strikes ${best.bestStrikes}`,
+                    }),
+                ),
+            );
         }
-        const back = button('돌아가기', backFromMenu, 'primary');
-        if (saveFailed) o.append(message('p', '이 브라우저에 기록을 저장하지 못했어요.'));
+        if (game?.augments.length) {
+            const names = game.augments.map((id) => {
+                const augment = AUGMENTS.find((a) => a.id === id);
+                return augment ? t(augment.nameText) : id;
+            });
+            o.append(
+                message(
+                    'small',
+                    t({ ko: '이번 판 증강: ', en: 'Augments this run: ' }) + names.join(' · '),
+                ),
+            );
+        }
+        const back = button(t({ ko: '돌아가기', en: 'Back' }), backFromMenu, 'primary');
+        if (saveFailed)
+            o.append(
+                message(
+                    'p',
+                    t({
+                        ko: '이 브라우저에 기록을 저장하지 못했어요.',
+                        en: 'Could not save records in this browser.',
+                    }),
+                ),
+            );
         o.append(back);
         o.append(
             button(
-                '기록 초기화',
+                t({ ko: '기록 초기화', en: 'Reset records' }),
                 () =>
                     showMenu({
-                        title: '기록을 초기화할까요?',
+                        title: t({ ko: '기록을 초기화할까요?', en: 'Reset your records?' }),
                         parent: page,
-                        focusOnBack: '기록 초기화',
+                        focusOnBack: t({ ko: '기록 초기화', en: 'Reset records' }),
                         render(confirm) {
-                            const cancel = button('취소', backFromMenu, 'primary');
+                            const cancel = button(
+                                t({ ko: '취소', en: 'Cancel' }),
+                                backFromMenu,
+                                'primary',
+                            );
                             confirm.append(
-                                message('p', '기록과 해금이 지워져요.'),
+                                message(
+                                    'p',
+                                    t({
+                                        ko: '기록과 해금이 지워져요.',
+                                        en: 'Records and unlocks will be erased.',
+                                    }),
+                                ),
                                 cancel,
                                 button(
-                                    '기록과 해금 지우기',
+                                    t({ ko: '기록과 해금 지우기', en: 'Erase records & unlocks' }),
                                     () => {
                                         const ok = resetProfile(storage);
                                         if (ok) {
-                                            profile = defaultProfile();
+                                            profile = { ...defaultProfile(), muted: profile.muted };
+                                            personalBests = [];
                                             // A run on a previously unlocked map can finish, but
                                             // it cannot repopulate progress that was just erased.
                                             recorded =
@@ -499,7 +684,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                                                 game?.phase === 'lost' ||
                                                 Boolean(game && routeDefinition(game.route).unlock);
                                         }
-                                        saveFailed = !ok;
+                                        saveFailed = !ok || saveProfile(storage, profile) === false;
                                         backFromMenu();
                                     },
                                     'danger',
@@ -559,11 +744,27 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             message(
                 'small',
                 game.expedition
-                    ? `${game.expedition.room.title} 정리`
-                    : `${game.stageIndex + 1}라운드 통과`,
+                    ? t({
+                          ko: `${t(game.expedition.room.titleText)} 정리`,
+                          en: `${t(game.expedition.room.titleText)} cleared`,
+                      })
+                    : t({
+                          ko: `${game.stageIndex + 1}라운드 통과`,
+                          en: `Round ${game.stageIndex + 1} cleared`,
+                      }),
             ),
         );
-        overlayTitle(o, '증강 선택');
+        overlayTitle(o, t({ ko: '증강 선택', en: 'Choose an augment' }));
+        if (guideActive)
+            o.append(
+                message(
+                    'p',
+                    t({
+                        ko: '하나를 골라 이번 도전에서 강해지세요.',
+                        en: 'Choose one to power up for this run.',
+                    }),
+                ),
+            );
         for (const option of game.choices) {
             const card = button(
                 '',
@@ -576,38 +777,117 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                 },
                 'augment',
             );
-            card.append(message('strong', option.name), message('span', option.description));
+            card.append(
+                message('strong', t(option.nameText)),
+                message('span', t(option.descriptionText)),
+            );
+            const synergy = augmentSynergy(option.id, game.augments);
+            if (synergy)
+                card.append(
+                    message(
+                        'small',
+                        t({ ko: '조합 · ', en: 'Synergy · ' }) + t(synergy),
+                        'augment-synergy',
+                    ),
+                );
+            else if (guideActive && option.id === 'dash-double')
+                card.append(
+                    message(
+                        'small',
+                        t({
+                            ko: '추천 · 대시와 투구를 연결해요.',
+                            en: 'Recommended · Combine dashes and rolls.',
+                        }),
+                        'augment-synergy',
+                    ),
+                );
             o.append(card);
         }
-        o.append(message('p', '선택하면 체력 1칸 회복'));
+        o.append(
+            message(
+                'p',
+                t({ ko: '선택하면 체력 1칸 회복', en: 'Choosing restores one health bar.' }),
+            ),
+        );
     }
     function renderResult(o) {
         const unlockNotices = persistRun();
         overlayTitle(
             o,
-            game.phase === 'won' ? '완주!' : game.endless ? '무한 라운드 종료' : '도전 종료',
+            game.phase === 'won'
+                ? t({ ko: '완주!', en: 'Cleared!' })
+                : game.endless
+                  ? t({ ko: '무한 라운드 종료', en: 'Endless run ended' })
+                  : t({ ko: '도전 종료', en: 'Run over' }),
         );
         const mins = Math.floor(game.elapsed / 60),
             secs = Math.floor(game.elapsed % 60);
         const progress = game.expedition
-            ? `${game.stageClears}/${game.expedition.roomCount} 구역`
-            : `${game.stageIndex + 1}/${STAGES.length} 라운드`;
+            ? t({
+                  ko: `${game.stageClears}/${game.expedition.roomCount} 구역`,
+                  en: `${game.stageClears}/${game.expedition.roomCount} areas`,
+              })
+            : t({
+                  ko: `${game.stageIndex + 1}/${STAGES.length} 라운드`,
+                  en: `${game.stageIndex + 1}/${STAGES.length} rounds`,
+              });
         o.append(
             message(
                 'p',
-                `${progress} · ${mins}분 ${secs}초\n핀 ${game.stats.kills}개 · 최고 ${game.scoring.best}콤보 · 스트라이크 ${game.scoring.strikes}회`,
+                t({
+                    ko: `${progress} · ${mins}분 ${secs}초\n핀 ${game.stats.kills}개 · 최고 ${game.scoring.best}콤보 · 스트라이크 ${game.scoring.strikes}회`,
+                    en: `${progress} · ${mins}m ${secs}s\nPins ${game.stats.kills} · Best combo ${game.scoring.best} · Strikes ${game.scoring.strikes}`,
+                }),
             ),
         );
+        if (personalBests.length)
+            o.append(
+                message(
+                    'p',
+                    t({ ko: '새로운 개인 기록! ', en: 'New personal best! ' }) +
+                        personalBests.join(' · '),
+                    'unlock-notice',
+                ),
+            );
+        if (game.phase !== 'won')
+            o.append(
+                message(
+                    'small',
+                    game.stats.shots === 0
+                        ? t({
+                              ko: '다음 도전에서는 핀을 향해 공부터 굴려 보세요.',
+                              en: 'Next time, try rolling toward the pins first.',
+                          })
+                        : game.stats.pickups === 0
+                          ? t({
+                                ko: '다음 도전에서는 굴린 공을 다시 주워 보세요.',
+                                en: 'Next time, try recovering the balls you rolled.',
+                            })
+                          : t({
+                                ko: '다시 도전해 더 많은 핀을 한 번에 쓰러뜨려 보세요.',
+                                en: 'Try again and knock down more pins with one roll.',
+                            }),
+                ),
+            );
         if (unlockNotices.length) {
             const unlock = message('p', unlockNotices.join(' '), 'unlock-notice');
             unlock.setAttribute('role', 'status');
             o.append(unlock);
         }
-        if (saveFailed) o.append(message('p', '이 브라우저에 기록을 저장하지 못했어요.'));
+        if (saveFailed)
+            o.append(
+                message(
+                    'p',
+                    t({
+                        ko: '이 브라우저에 기록을 저장하지 못했어요.',
+                        en: 'Could not save records in this browser.',
+                    }),
+                ),
+            );
         if (game.phase === 'won' && !game.expedition)
             o.append(
                 button(
-                    '무한 라운드',
+                    t({ ko: '무한 라운드', en: 'Endless' }),
                     () => {
                         if (game.continueEndless()) {
                             overlayKey = '';
@@ -625,15 +905,15 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         if (canRetry) {
             o.append(
                 button(
-                    '다시 굴리기',
+                    t({ ko: '다시 굴리기', en: 'Roll again' }),
                     () => startRun(game.route),
                     game.phase === 'won' && !game.expedition ? '' : 'primary',
                 ),
             );
         } else {
-            o.append(message('p', route.lockedRetry));
+            o.append(message('p', t(route.lockedRetryText)));
         }
-        o.append(button('맵 선택', leaveRun, canRetry ? '' : 'primary'));
+        o.append(button(t({ ko: '맵 선택', en: 'Maps' }), leaveRun, canRetry ? '' : 'primary'));
     }
     function showOverlay() {
         const key =
@@ -671,6 +951,8 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         overlayKey = '';
     }
     function enterDuel() {
+        guideActive = false;
+        renderGuide(null);
         const match = duel.match;
         clearInput();
         clearDuelOverlay();
@@ -680,13 +962,23 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         gameScreen.dataset.mode = match.practice ? 'practice' : 'duel';
         gameScreen.dataset.side = String(match.side);
         health.hidden = true;
+        $('augment-status').hidden = true;
         localScore.box.hidden = false;
         opponentScore.box.hidden = false;
-        const opponentLabel = match.practice ? 'AI' : '상대';
+        const opponentLabel = match.practice ? 'AI' : t({ ko: '상대', en: 'Opponent' });
         setText($('opponent-score-label'), opponentLabel);
-        opponentScore.progress.setAttribute('aria-label', `${opponentLabel} 처치 점수`);
-        setText($('opponent-court-label'), `${opponentLabel} 코트`);
-        opponentCanvas.setAttribute('aria-label', `${opponentLabel} 코트`);
+        opponentScore.progress.setAttribute(
+            'aria-label',
+            t({ ko: `${opponentLabel} 처치 점수`, en: `${opponentLabel} score` }),
+        );
+        setText(
+            $('opponent-court-label'),
+            t({ ko: `${opponentLabel} 코트`, en: `${opponentLabel} court` }),
+        );
+        opponentCanvas.setAttribute(
+            'aria-label',
+            t({ ko: `${opponentLabel} 코트`, en: `${opponentLabel} court` }),
+        );
         opponentCourt.hidden = false;
         menuButton.hidden = false;
         setScreen('game');
@@ -723,10 +1015,30 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         gameControls.inert = true;
         const overlay = $('overlay');
         const panel = message('div', '', 'popup-actions result-panel');
-        const title = value === 'draw' ? '무승부' : value === match.side ? '승리!' : '패배';
+        const title =
+            value === 'draw'
+                ? t({ ko: '무승부', en: 'Draw' })
+                : value === match.side
+                  ? t({ ko: '승리!', en: 'Victory!' })
+                  : t({ ko: '패배', en: 'Defeat' });
         overlayTitle(panel, title);
-        const back = button('돌아가기', duel.exit, 'primary');
-        panel.append(back);
+        panel.append(
+            message(
+                'p',
+                t({
+                    ko: `나 ${match.game.players[match.side].score}점 · 상대 ${match.game.players[1 - match.side].score}점`,
+                    en: `You ${match.game.players[match.side].score} · Opponent ${match.game.players[1 - match.side].score}`,
+                }),
+            ),
+        );
+        const back = button(
+            match.practice
+                ? t({ ko: '다시 연습하기', en: 'Practice again' })
+                : t({ ko: '새 대전 준비', en: 'New duel' }),
+            duel.retry,
+            'primary',
+        );
+        panel.append(back, button(t({ ko: '대전 선택', en: 'Duel modes' }), duel.exit));
         overlay.replaceChildren(panel);
         overlay.classList.add('result-overlay');
         overlay.hidden = false;
@@ -740,10 +1052,21 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         const ready = local.balls.filter((ball) => ball.ready).length;
         if ((!canPlay() || !duckAimOpen(local.boss)) && (aim || input.id !== null)) input.cancel();
         movement.refresh();
-        setText($('round'), practice ? 'AI 연습' : '1대1 대전');
+        setText(
+            $('round'),
+            practice
+                ? match.difficulty === 'beginner'
+                    ? t({ ko: 'AI 입문', en: 'AI Beginner' })
+                    : t({ ko: 'AI 일반', en: 'AI Standard' })
+                : t({ ko: '1대1 대전', en: '1v1 Duel' }),
+        );
         setText(
             $('objective'),
-            status || `다음 전송 ${local.score % DUEL_SPECIAL_KILLS}/${DUEL_SPECIAL_KILLS}`,
+            status ||
+                t({
+                    ko: `다음 전송 ${local.score % DUEL_SPECIAL_KILLS}/${DUEL_SPECIAL_KILLS}`,
+                    en: `Next send ${local.score % DUEL_SPECIAL_KILLS}/${DUEL_SPECIAL_KILLS}`,
+                }),
         );
         localScore.update(local.score);
         opponentScore.update(remote.score);
@@ -774,11 +1097,11 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             if (element.dataset.phase !== phase) element.dataset.phase = phase;
             const label = arrived
                 ? receiving
-                    ? '특수 핀 도착'
-                    : '전송 완료'
+                    ? t({ ko: '특수 핀 도착', en: 'Special pins arrived' })
+                    : t({ ko: '전송 완료', en: 'Sent' })
                 : receiving
-                  ? '들어올 특수 핀'
-                  : '보낼 특수 핀';
+                  ? t({ ko: '들어올 특수 핀', en: 'Incoming special pins' })
+                  : t({ ko: '보낼 특수 핀', en: 'Outgoing special pins' });
             setText(element, `${label} +${arrived ? arrival.count : pending}`);
         };
         show(incomingTransfer, 1 - side, true);
@@ -788,22 +1111,42 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         const trail = game.expedition;
         setText(
             $('round'),
-            trail?.room.title ?? (s.endless ? '무한 라운드' : `${s.stage}/${STAGES.length} 라운드`),
+            trail
+                ? t(trail.room.titleText)
+                : s.endless
+                  ? t({ ko: '무한 라운드', en: 'Endless' })
+                  : t({
+                        ko: `${s.stage}/${STAGES.length} 라운드`,
+                        en: `${s.stage}/${STAGES.length} rounds`,
+                    }),
         );
         const needs = [];
         if (trail && s.phase === 'playing') {
-            if (trail.phase === 'gates') needs.push('다음 길로 대시');
-            else if (trail.packetsSent < trail.packetTarget) needs.push('핀 진입 중');
-            else if (s.alive > 0) needs.push(`남은 핀 ${s.alive}개`);
+            if (game.openingGuide)
+                needs.push(t({ ko: '첫 투구 준비', en: 'Ready for your first roll' }));
+            else if (trail.phase === 'gates')
+                needs.push(t({ ko: '다음 길로 대시', en: 'Dash through an open gate' }));
+            else if (trail.packetsSent < trail.packetTarget)
+                needs.push(t({ ko: '핀 진입 중', en: 'Pins incoming' }));
+            else if (s.alive > 0)
+                needs.push(t({ ko: `남은 핀 ${s.alive}개`, en: `${s.alive} pins left` }));
         } else if (!trail && !s.endless && s.phase === 'playing') {
             const seconds = Math.ceil(Math.max(0, s.stageMin - game.stageTime));
-            if (seconds > 0) needs.push(`남은 ${seconds}초`);
+            if (seconds > 0) needs.push(t({ ko: `남은 ${seconds}초`, en: `${seconds}s left` }));
             if (s.stageKills < s.stageKillTarget)
-                needs.push(`핀 ${s.stageKills}/${s.stageKillTarget}`);
+                needs.push(
+                    t({
+                        ko: `핀 ${s.stageKills}/${s.stageKillTarget}`,
+                        en: `Pins ${s.stageKills}/${s.stageKillTarget}`,
+                    }),
+                );
             if (s.stageBossPending || (s.stageBossId && !s.stageBossDefeated))
-                needs.push('보스 핀');
+                needs.push(t({ ko: '보스 핀', en: 'Boss pin' }));
         }
         setText($('objective'), needs.join(' · '));
+        const augmentStatus = $('augment-status');
+        augmentStatus.hidden = !s.augmentationStatus || s.phase !== 'playing';
+        if (!augmentStatus.hidden) setText(augmentStatus, t(s.augmentationText));
         updateHealth(s.hp);
     }
     function updateControls(s, player) {
@@ -829,7 +1172,13 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             dashCapacity: capacity,
             dashRechargeProgress: progress,
         } = player;
-        $('dash-charges').setAttribute('aria-label', `대시 ${charges}/${capacity}회 준비`);
+        $('dash-charges').setAttribute(
+            'aria-label',
+            t({
+                ko: `대시 ${charges}/${capacity}회 준비`,
+                en: `Dash charges ${charges}/${capacity}`,
+            }),
+        );
         for (let i = 0; i < capacity; i++) {
             const chip = $('dash-charge-' + i),
                 full = i < charges;
@@ -848,19 +1197,22 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         throwPad.setAttribute(
             'aria-label',
             inactive
-                ? '오른쪽 굴리기 영역'
+                ? t({ ko: '오른쪽 굴리기 영역', en: 'Right roll pad' })
                 : landing
-                  ? '착지 후 굴리기'
+                  ? t({ ko: '착지 후 굴리기', en: 'Roll after landing' })
                   : delivering
-                    ? '굴리는 중'
+                    ? t({ ko: '굴리는 중', en: 'Rolling' })
                     : s.ready === 0
-                      ? '공 회수 대기'
+                      ? t({ ko: '공 회수 대기', en: 'Recover a ball' })
                       : aim
-                        ? '조준 중. 놓으면 굴리기'
-                        : '오른쪽 굴리기. 보낼 방향으로 밀고 놓으세요. 끝을 휘면 훅.',
+                        ? t({ ko: '조준 중. 놓으면 굴리기', en: 'Aiming. Release to roll' })
+                        : t({
+                              ko: '오른쪽 굴리기. 보낼 방향으로 밀고 놓으세요. 끝을 휘면 훅.',
+                              en: 'Right roll pad. Swipe toward your target and release. Bend the end for a hook.',
+                          }),
         );
     }
-    function update() {
+    function update(fromFrame = false) {
         if (duel?.match) {
             renderDuelFrame();
             return;
@@ -868,21 +1220,28 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         movement.refresh();
         const summary = $('summary');
         if (!game) {
+            renderGuide(null);
             delete summary.dataset.state;
             delete summary.dataset.inputMetrics;
-            summary.dataset.profile = JSON.stringify(profile);
+            publishProfile();
             return;
         }
         if ((game.phase !== 'playing' || !duckAimOpen(game.boss)) && (aim || input.id !== null))
             input.cancel();
-        const s = game.snapshot();
+        // Keep the full snapshot contract for QA, but the per-frame HUD only reads what it draws.
+        const s = campaignHUD(game);
         updateRound(s);
+        renderGuide(s);
         updateControls(s, game);
         menuButton.hidden = s.phase === 'won' || s.phase === 'lost';
         showOverlay();
-        summary.dataset.state = JSON.stringify(s);
-        summary.dataset.inputMetrics = JSON.stringify(inputMetrics);
-        summary.dataset.profile = JSON.stringify(profile);
+        if (
+            sampleDiagnostics.shouldSample(performance.now(), s.phase, !fromFrame || showcaseDemo)
+        ) {
+            summary.dataset.state = JSON.stringify(game.snapshot());
+            summary.dataset.inputMetrics = JSON.stringify(inputMetrics);
+        }
+        publishProfile();
     }
     function repeatHeldDash() {
         const b = game.boss;
@@ -941,11 +1300,11 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         }
         render(ctx, game, aim ? { ...aim, detached: true } : null);
         if (showcaseDemo) {
-            update();
+            update(true);
             return;
         }
         paintThrowPad(game, game.balls.filter((b) => b.ready).length);
-        update();
+        update(true);
     }
     function paintThrowPad(player, ready, paused = false) {
         const box = throwPad.getBoundingClientRect(),

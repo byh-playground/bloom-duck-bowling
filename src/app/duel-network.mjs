@@ -1,3 +1,4 @@
+import { t } from './locale.mjs';
 import { createValueCodec, hashBytes } from '@bloom-gamekit/deterministic';
 import { createSession, profiles } from '@bloom-gamekit/rollback';
 import { createLoop } from '@bloom-gamekit/simloop';
@@ -130,7 +131,9 @@ export function openDuel({
 }) {
     if (!['host', 'join'].includes(role)) throw new TypeError('Invalid duel room role');
     if (role === 'join' && !/^\d{4}$/.test(code ?? '')) {
-        throw new TypeError('방 코드는 숫자 4자리입니다.');
+        throw new TypeError(
+            t({ ko: '방 코드는 숫자 4자리입니다.', en: 'Room codes must have 4 digits.' }),
+        );
     }
 
     const lifecycle = new AbortController();
@@ -228,7 +231,15 @@ export function openDuel({
         unsubscribeRoom = room.subscribe((event) => {
             if (event.type !== 'state' || lifecycle.signal.aborted) return;
             if (event.state === 'failed' || event.state === 'closed') {
-                fail(new Error(room.failure?.message || '친구와의 연결이 종료됐습니다.'));
+                fail(
+                    new Error(
+                        room.failure?.message ||
+                            t({
+                                ko: '친구와의 연결이 종료됐습니다.',
+                                en: 'Connection to your friend closed.',
+                            }),
+                    ),
+                );
             } else if (event.state === 'interrupted') {
                 clearInput();
                 report('interrupted');
@@ -238,7 +249,13 @@ export function openDuel({
         });
         await room.opened;
         if (lifecycle.signal.aborted) return;
-        if (!room.sessionId) throw new Error('대전 식별자를 확인하지 못했습니다.');
+        if (!room.sessionId)
+            throw new Error(
+                t({
+                    ko: '대전 식별자를 확인하지 못했습니다.',
+                    en: 'Could not verify the match ID.',
+                }),
+            );
         report('synchronizing');
 
         // The room's fresh identity is agreed by the signaling protocol before either core starts.
@@ -257,16 +274,38 @@ export function openDuel({
             adapter,
             onEvent(event) {
                 if (event.type === 'version-mismatch' || event.type === 'handshake-mismatch') {
-                    fail(new Error('상대와 게임 버전 또는 경기 설정이 다릅니다.'));
+                    fail(
+                        new Error(
+                            t({
+                                ko: '상대와 게임 버전 또는 경기 설정이 다릅니다.',
+                                en: 'Game versions or match settings do not match.',
+                            }),
+                        ),
+                    );
                 } else if (event.type === 'fatal' || event.type === 'desync-unrecoverable') {
-                    fail(new Error('경기 동기화를 완료하지 못했습니다.'));
+                    fail(
+                        new Error(
+                            t({
+                                ko: '경기 동기화를 완료하지 못했습니다.',
+                                en: 'Could not synchronize the match.',
+                            }),
+                        ),
+                    );
                 }
             },
         });
         session.attachTransport(room.remotePlayerId, room.transport);
         if (lifecycle.signal.aborted) return;
         handshakeTimer = setTimeout(() => {
-            if (!ready) fail(new Error('친구와 경기 동기화를 시작하지 못했습니다.'));
+            if (!ready)
+                fail(
+                    new Error(
+                        t({
+                            ko: '친구와 경기 동기화를 시작하지 못했습니다.',
+                            en: 'Could not start match synchronization.',
+                        }),
+                    ),
+                );
         }, HANDSHAKE_TIMEOUT_MS);
         loop = createLoop({
             session,
@@ -278,7 +317,14 @@ export function openDuel({
             render() {
                 if (lifecycle.signal.aborted) return;
                 if (session.failure) {
-                    fail(new Error('경기 동기화를 완료하지 못했습니다.'));
+                    fail(
+                        new Error(
+                            t({
+                                ko: '경기 동기화를 완료하지 못했습니다.',
+                                en: 'Could not synchronize the match.',
+                            }),
+                        ),
+                    );
                     return;
                 }
                 if (session.status === 'recovering') {

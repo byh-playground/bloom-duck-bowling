@@ -1,14 +1,17 @@
 export default {
     id: 'storm',
-    label: '폭풍 길',
+    label: { ko: '폭풍 길', en: 'Storm Trail' },
     landscape: 'storm',
     unlockAt: 5,
-    unlockNotice: '폭풍 길이 열렸어요!',
-    lockedRetry: '숲길 5구역에 도달하면 폭풍 길이 다시 열려요.',
+    unlockNotice: { ko: '폭풍 길이 열렸어요!', en: 'Storm Trail unlocked!' },
+    lockedRetry: {
+        ko: '숲길 5구역에 도달하면 폭풍 길이 다시 열려요.',
+        en: 'Reach Forest Trail area 5 to unlock Storm Trail again.',
+    },
     card: {
         src: 'assets/storm-card.svg',
-        description: '비 내리는 좁은 협곡',
-        locked: '숲길 5구역 도달 시 해금',
+        description: { ko: '비 내리는 좁은 협곡', en: 'A narrow, rain-soaked canyon' },
+        locked: { ko: '숲길 5구역 도달 시 해금', en: 'Reach Forest Trail area 5' },
         colors: {
             imageBackground: '#243746',
             badgeBackground: '#d3dee3',
@@ -20,7 +23,7 @@ export default {
     home: { y: 920, ballY: 1080 },
     trail: [
         {
-            title: '폭풍 협곡 입구',
+            title: { ko: '폭풍 협곡 입구', en: 'Storm Canyon Entrance' },
             decor: 'ravine',
             packets: 2,
             stage: 0,
@@ -40,10 +43,25 @@ export default {
                 },
             ],
         },
-        { title: '빗물 굽이', decor: 'rainbend', packets: 2, stage: 1 },
-        { title: '번개 골짜기', decor: 'thunderpass', packets: 3, stage: 2 },
-        { title: '폭풍의 문', decor: 'storm-gate', packets: 3, stage: 3 },
-        { title: '폭풍의 눈', decor: 'storm-eye', packets: 3, stage: 7 },
+        {
+            title: { ko: '빗물 굽이', en: 'Rainwater Bend' },
+            decor: 'rainbend',
+            packets: 2,
+            stage: 1,
+        },
+        {
+            title: { ko: '번개 골짜기', en: 'Lightning Valley' },
+            decor: 'thunderpass',
+            packets: 3,
+            stage: 2,
+        },
+        { title: { ko: '폭풍의 문', en: 'Storm Gate' }, decor: 'storm-gate', packets: 3, stage: 3 },
+        {
+            title: { ko: '폭풍의 눈', en: 'Eye of the Storm' },
+            decor: 'storm-eye',
+            packets: 3,
+            stage: 7,
+        },
     ],
     widths: [525, 565, 540, 555],
     depths: [905, 855, 945, 885],

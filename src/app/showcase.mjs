@@ -1,4 +1,5 @@
 import { installShowcase } from '@bloom-gamekit/scenario';
+import { LOCALE, t } from './locale.mjs';
 import { SHOWCASE_DURATION_MS, SHOWCASE_TIMELINE } from './showcase-program.mjs';
 
 // This is the fixed timeline rate used by GameKit's installShowcase host.
@@ -12,8 +13,8 @@ export function installBowlingShowcase() {
         (_, tick) => ({ tick, action: 'custom', name: FRAME_PREFIX + tick }),
     );
     const player = installShowcase({
-        title: '덕 볼링',
-        locale: 'ko',
+        title: t({ ko: '덕 볼링', en: 'Duck Bowling' }),
+        locale: LOCALE.locale,
         launcher: '#play',
         playSelector: '#play',
         ready: (win) => Boolean(win.duckBowlingShowcase),

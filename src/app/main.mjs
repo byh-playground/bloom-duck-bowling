@@ -3,20 +3,25 @@ const progress = document.getElementById('boot-progress');
 const status = document.getElementById('boot-status');
 const retry = document.getElementById('boot-retry');
 const home = document.getElementById('home-screen');
-const labels = { modules: '게임 파일', art: '화면 준비', audio: '소리 준비' };
-const loadError = '게임을 불러오지 못했어요.';
+let loadError = '게임을 불러오지 못했어요. / Could not load the game.';
 const showcaseDemo = new URLSearchParams(location.search).get('showcaseDemo') === '1';
 if (showcaseDemo) document.documentElement.dataset.showcaseDemo = 'true';
 
 let boot;
 let unbind;
 try {
+    const { t, localizePage } = await import('./locale.mjs');
+    localizePage();
+    const labels = {
+        modules: t({ ko: '게임 파일', en: 'Game files' }),
+        art: t({ ko: '화면 준비', en: 'Preparing artwork' }),
+    };
+    loadError = t({ ko: '게임을 불러오지 못했어요.', en: 'Could not load the game.' });
     const { createBoot, bindBootProgress } = await import('@bloom-gamekit/boot');
     boot = createBoot({
         stages: [
             { id: 'modules', weight: 2 },
             { id: 'art', weight: 1 },
-            ...(showcaseDemo ? [] : [{ id: 'audio', weight: 1 }]),
         ],
     });
     unbind = bindBootProgress(boot, {
@@ -39,8 +44,7 @@ try {
         }),
     );
 
-    if (!showcaseDemo) boot.begin('audio', 1);
-    const { audioReady, showcase } = startBowling({
+    const { showcase } = startBowling({
         showcaseDemo,
         seed: showcaseDemo ? 42 : undefined,
     });
@@ -50,9 +54,6 @@ try {
             frame: showcase.frame,
             command: (name) => runShowcaseCommand(name, showcase),
         };
-    } else {
-        await audioReady;
-        boot.advance('audio');
     }
     boot.complete();
 

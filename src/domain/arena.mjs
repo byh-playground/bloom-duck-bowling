@@ -1,4 +1,5 @@
 import { mapDefinitions } from '../content/index.mjs';
+import { withTextPairs } from '../content/text-pairs.mjs';
 
 export const DEFAULT_ROUTE = 'grove';
 
@@ -22,15 +23,15 @@ function prepareRoute(definition) {
         throw new Error('Invalid map unlock threshold: ' + id);
     }
     return Object.freeze({
-        ...definition,
+        ...withTextPairs(definition, ['label', 'unlockNotice', 'lockedRetry']),
         unlock: unlockAt === undefined ? undefined : id,
         card: Object.freeze({
-            ...definition.card,
+            ...withTextPairs(definition.card, ['description', 'locked']),
             colors: Object.freeze(definition.card.colors ?? {}),
         }),
         arena: Object.freeze({ ...definition.arena, width, height, centerX, centerY }),
         home: Object.freeze({ x: centerX, ...home }),
-        trail: Object.freeze(trail.map(Object.freeze)),
+        trail: Object.freeze(trail.map((entry) => Object.freeze(withTextPairs(entry, ['title'])))),
         widths: Object.freeze(widths),
         depths: Object.freeze(depths),
         pinKinds: Object.freeze(definition.pinKinds ?? {}),

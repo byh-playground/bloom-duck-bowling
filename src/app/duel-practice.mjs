@@ -3,9 +3,9 @@ import { createDuelBot } from '../domain/duel-bot.mjs';
 import { DuelGame } from '../domain/duel.mjs';
 import { MAX_FRAME_STEPS, TICK_RATE_HZ } from '../domain/timing.mjs';
 
-export function openPracticeDuel({ onFrame, onResult, onStatus }) {
+export function openPracticeDuel({ onFrame, onResult, onStatus, difficulty = 'beginner' }) {
     const game = new DuelGame(crypto.getRandomValues(new Uint32Array(1))[0]);
-    const bot = createDuelBot();
+    const bot = createDuelBot(difficulty);
     const idle = new Uint8Array(0);
     const advanced = { status: 'advanced' };
     let move = { moveX: 0, moveY: 0 };

@@ -1,6 +1,6 @@
 export default {
     id: 'duck',
-    label: '오리',
+    label: { ko: '오리', en: 'Duck' },
     radius: 56,
     palette: {
         surface: { outline: '#344f40', highlight: '#fff5d944' },

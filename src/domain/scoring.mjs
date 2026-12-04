@@ -1,7 +1,9 @@
 // Visual scoring only: no damage, collision, credit inventory, or stage rules are modified.
+export const COMBO_MILESTONES = Object.freeze([5, 10, 15]);
 export class BowlingScore {
-    constructor(effects) {
+    constructor(effects, onFeedback) {
         this.effects = effects;
+        this.onFeedback = onFeedback;
         this.shots = new Map();
         this.serial = 0;
         this.best = 0;
@@ -69,14 +71,26 @@ export class BowlingScore {
             count = targets.size;
         this.best = Math.max(this.best, count);
         if (count >= 2 && count > shot.shown && pos) {
+            const milestone = COMBO_MILESTONES.findLast(
+                (threshold) => shot.shown < threshold && count >= threshold,
+            );
             shot.shown = count;
-            const common = { kind: 'combo', ...pos, count, shotSerial: serial, age: 0, life: 0.9 };
+            if (milestone) this.onFeedback?.('combo', milestone / COMBO_MILESTONES.at(-1));
+            const common = {
+                kind: 'combo',
+                ...pos,
+                count,
+                shotSerial: serial,
+                age: 0,
+                life: milestone ? 1.2 : 0.9,
+            };
             const combo = this.effects.find((e) => e.kind === 'combo' && e.shotSerial === serial);
             if (!combo) this.effects.push(common);
             else if (combo.count < count) Object.assign(combo, common);
         }
         for (const strike of shot.strikes.splice(0)) {
             this.strikes++;
+            this.onFeedback?.('strike', 1);
             this.lastStrike = { count: strike.count, shotSerial: serial };
             this.effects.push({
                 kind: 'strike',

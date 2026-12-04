@@ -1,3 +1,4 @@
+import { t as translate } from '../app/locale.mjs';
 import { arenaForRoute, rackEntrance, routeDefinition } from '../domain/arena.mjs';
 import { BALL_TYPES, predictRoll, prepareRoll, rollBounds } from '../domain/dynamics.mjs';
 import { drawReflector, drawReflectorBreak } from './reflector.mjs';
@@ -1005,8 +1006,10 @@ function scoreFeedback(c, events, shift = { x: 0, y: 0 }, view) {
         );
         c.save();
         c.globalAlpha = fade * appear;
-        scoreCard(c, { x, y, w: 140, h: 41, fill: '#243f3b', stroke: '#b9e6b0' });
-        label(c, '×' + String(combo.count), x - 27, y + 1, 28, '#fff1b2');
+        const strong = combo.count >= 5;
+        const accent = combo.count >= 10 ? '#f4d486' : '#b9e6b0';
+        scoreCard(c, { x, y, w: 140, h: 41, fill: '#243f3b', stroke: accent });
+        label(c, '×' + String(combo.count), x - 27, y + 1, strong ? 30 : 28, '#fff1b2');
         label(c, 'COMBO', x + 27, y + 2, 16, '#ddf7de');
         c.restore();
     }
@@ -1220,7 +1223,7 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
         const at = project(x, y, Math.max(0, (recoil?.z ?? 0) - 7));
         const text = g.duel.label;
         c.save();
-        ellipse(c, at.x, at.y + 15, text === '나' ? 13 : 20, 9, team.ink);
+        ellipse(c, at.x, at.y + 15, Math.max(13, text.length * 4 + 5), 9, team.ink);
         label(c, text, at.x, at.y + 15, 12, '#fff9eb');
         c.restore();
     }
@@ -1387,7 +1390,10 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
                 );
             }
         }
-        if (e.text) label(c, e.text, p.x, p.y - 20 - (1 - t) * 20, 18);
+        if (e.text) {
+            const effectText = typeof e.text === 'string' ? e.text : translate(e.text);
+            label(c, effectText, p.x, p.y - 20 - (1 - t) * 20, 18);
+        }
         c.restore();
     }
     if (aim) {
@@ -1494,9 +1500,15 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
                 if (!aim.detached)
                     label(
                         c,
-                        (BALL_TYPES[type]?.name || '기본') +
+                        (BALL_TYPES[type]?.nameText
+                            ? translate(BALL_TYPES[type].nameText)
+                            : translate({ ko: '기본', en: 'Basic' })) +
                             ' · ' +
-                            (spin < 0 ? '↶ 왼훅' : spin > 0 ? '오른훅 ↷' : '직선'),
+                            (spin < 0
+                                ? translate({ ko: '↶ 왼훅', en: '↶ Left hook' })
+                                : spin > 0
+                                  ? translate({ ko: '오른훅 ↷', en: 'Right hook ↷' })
+                                  : translate({ ko: '직선', en: 'Straight' })),
                         CAMERA.width / 2,
                         CAMERA.height - 55,
                         15,
@@ -1507,12 +1519,14 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
             if (!aim.detached) {
                 label(
                     c,
-                    '힘 ' +
+                    translate({ ko: '힘 ', en: 'Power ' }) +
                         Math.round(power * 100) +
                         '%' +
                         (Math.abs(aim.spin || 0) > 0.01
                             ? ' · ' +
-                              (aim.spin < 0 ? '왼 훅 ' : '오른 훅 ') +
+                              (aim.spin < 0
+                                  ? translate({ ko: '왼 훅 ', en: 'Left hook ' })
+                                  : translate({ ko: '오른 훅 ', en: 'Right hook ' })) +
                               Math.round(Math.abs(aim.spin) * 100) +
                               '%'
                             : ''),
@@ -1523,7 +1537,10 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
                 );
                 label(
                     c,
-                    '반사·훅 예측 · 핀 충돌·회수 시 달라짐',
+                    translate({
+                        ko: '반사·훅 예측 · 핀 충돌·회수 시 달라짐',
+                        en: 'Bounce & hook preview · changes on impact or pickup',
+                    }),
                     CAMERA.width / 2,
                     CAMERA.height - 11,
                     10,
