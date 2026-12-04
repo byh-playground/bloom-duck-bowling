@@ -1,3 +1,4 @@
+import { t } from '../app/locale.mjs';
 import { render } from './render.mjs';
 
 export const DUEL_TEAMS = Object.freeze({
@@ -23,7 +24,7 @@ export function renderDuel(context, game, viewerSide, aim = null, courtSide = vi
             enemyProjectiles: game.projectiles.filter(onCourt),
             effects: game.effects.filter(onCourt),
             duel: {
-                label: isLocal ? '나' : '상대',
+                label: isLocal ? t({ ko: "나", en: "You" }) : t({ ko: "상대", en: "Opponent" }),
                 team: isLocal ? DUEL_TEAMS.local : DUEL_TEAMS.opponent,
                 senderTeam: isLocal ? DUEL_TEAMS.opponent : DUEL_TEAMS.local,
                 ended: game.result !== null,

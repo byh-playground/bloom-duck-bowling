@@ -1,24 +1,25 @@
 import { openPracticeDuel } from './duel-practice.mjs';
+import { t } from './locale.mjs';
 
 const STATUS = {
-    connecting: '상대를 기다리고 있어요.',
-    open: '상대와 연결됐어요. 경기를 준비하고 있어요.',
-    synchronizing: '경기 상태를 맞추고 있어요.',
-    recovering: '경기 상태를 복구하고 있어요.',
-    disconnected: '상대와의 연결이 끊겼어요.',
-    interrupted: '연결이 잠시 끊겼어요. 다시 연결하고 있어요.',
-    'peer-interrupted': '연결이 잠시 끊겼어요. 다시 연결하고 있어요.',
-    failed: '상대와 연결하지 못했어요.',
-    closed: '방 연결이 종료됐어요.',
-    'peer-disconnected': '상대와의 연결이 종료됐어요.',
+    connecting: t({ ko: "상대를 기다리고 있어요.", en: "Waiting for opponent." }),
+    open: t({ ko: "상대와 연결됐어요. 경기를 준비하고 있어요.", en: "Opponent connected. Preparing the match." }),
+    synchronizing: t({ ko: "경기 상태를 맞추고 있어요.", en: "Synchronizing the match." }),
+    recovering: t({ ko: "경기 상태를 복구하고 있어요.", en: "Recovering the match state." }),
+    disconnected: t({ ko: "상대와의 연결이 끊겼어요.", en: "Opponent disconnected." }),
+    interrupted: t({ ko: "연결이 잠시 끊겼어요. 다시 연결하고 있어요.", en: "Connection interrupted. Reconnecting." }),
+    'peer-interrupted': t({ ko: "연결이 잠시 끊겼어요. 다시 연결하고 있어요.", en: "Connection interrupted. Reconnecting." }),
+    failed: t({ ko: "상대와 연결하지 못했어요.", en: "Could not connect to opponent." }),
+    closed: t({ ko: "방 연결이 종료됐어요.", en: "Room closed." }),
+    'peer-disconnected': t({ ko: "상대와의 연결이 종료됐어요.", en: "Connection to opponent closed." }),
 };
 
 function connectionError(error) {
     if (error?.code === 'version-mismatch')
-        return '상대와 게임 버전이 달라요. 둘 다 새로고침한 뒤 다시 시도하세요.';
+        return t({ ko: "상대와 게임 버전이 달라요. 둘 다 새로고침한 뒤 다시 시도하세요.", en: "Game versions differ. Both players should reload and try again." });
     if (error?.code === 'timeout')
-        return '상대를 찾지 못했어요. 방 코드를 확인한 뒤 다시 시도하세요.';
-    return '방에 연결하지 못했어요. 잠시 뒤 다시 시도하세요.';
+        return t({ ko: "상대를 찾지 못했어요. 방 코드를 확인한 뒤 다시 시도하세요.", en: "Opponent not found. Check the room code and try again." });
+    return t({ ko: "방에 연결하지 못했어요. 잠시 뒤 다시 시도하세요.", en: "Could not join the room. Try again shortly." });
 }
 
 function setText(node, value) {
@@ -99,7 +100,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         active = attempt;
         if (!isPractice) {
             setLobbyEnabled(false);
-            setText(lobbyStatus, role === 'host' ? '방을 만들고 있어요.' : '방에 참가하고 있어요.');
+            setText(lobbyStatus, role === 'host' ? t({ ko: "방을 만들고 있어요.", en: "Creating room." }) : t({ ko: "방에 참가하고 있어요.", en: "Joining room." }));
         }
         try {
             const openMatch = isPractice
@@ -134,7 +135,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
                     } else if (Object.hasOwn(STATUS, state)) {
                         attempt.connected = false;
                         attempt.status = isPractice
-                            ? '연습 경기를 계속할 수 없어요.'
+                            ? t({ ko: "연습 경기를 계속할 수 없어요.", en: "Cannot continue the practice match." })
                             : STATUS[state];
                         if (attempt.game) {
                             onStopInput();
@@ -171,7 +172,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
             resetMatch();
             if (isPractice) {
                 console.error('Duck Bowling practice could not start', error);
-                setText(pickerStatus, '연습 경기를 열지 못했어요. 다시 시도해 주세요.');
+                setText(pickerStatus, t({ ko: "연습 경기를 열지 못했어요. 다시 시도해 주세요.", en: "Could not start practice. Try again." }));
             } else {
                 setText(lobbyStatus, connectionError(error));
             }
@@ -203,7 +204,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         event.preventDefault();
         const value = code.value.trim();
         if (!/^\d{4}$/.test(value)) {
-            setText(lobbyStatus, '숫자 네 자리 방 코드를 입력하세요.');
+            setText(lobbyStatus, t({ ko: "숫자 네 자리 방 코드를 입력하세요.", en: "Enter a 4-digit room code." }));
             code.focus();
             return;
         }
@@ -214,10 +215,10 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         try {
             await navigator.clipboard.writeText(room.textContent);
             if (active === attempt && !attempt?.game && !lobby.hidden)
-                setText(lobbyStatus, '방 코드를 복사했어요. 친구가 참가하면 시작합니다.');
+                setText(lobbyStatus, t({ ko: "방 코드를 복사했어요. 친구가 참가하면 시작합니다.", en: "Room code copied. The match starts when your friend joins." }));
         } catch {
             if (active === attempt && !attempt?.game && !lobby.hidden)
-                setText(lobbyStatus, '화면에 표시된 방 코드를 친구에게 알려주세요.');
+                setText(lobbyStatus, t({ ko: "화면에 표시된 방 코드를 친구에게 알려주세요.", en: "Share the displayed room code with your friend." }));
         }
     });
     window.addEventListener('pagehide', () => {

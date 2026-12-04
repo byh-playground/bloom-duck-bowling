@@ -503,7 +503,7 @@ export class BowlingGame {
         this.stats.pickups++;
         this.lastPickup = event;
         this.onEvent?.('pickup');
-        this.fx('pickup', event.x, event.y, 12, 28, '#9ce4d0', '+1 회수');
+        this.fx('pickup', event.x, event.y, 12, 28, '#9ce4d0', { ko: '+1 회수', en: '+1 ball' });
         this.syncHand();
         return true;
     }

@@ -3,8 +3,8 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <meta name="description" content="오리로 대시하고, 공을 굴려 몰려오는 핀을 쓰러뜨리세요." />
-        <title>덕 볼링 (Duck Bowling)</title>
+        <meta name="description" content="오리로 대시하고, 공을 굴려 몰려오는 핀을 쓰러뜨리세요." data-i18n-content="description" />
+        <title data-i18n="title">덕 볼링 (Duck Bowling)</title>
         <link rel="icon" type="image/svg+xml" href="assets/duck-mark.svg" />
         <link rel="stylesheet" href="styles/game.css" />
         <link rel="stylesheet" href="styles/front-menu.css" />
@@ -12,6 +12,7 @@
         <script type="importmap">
             {
                 "imports": {
+                    "@bloom-gamekit/i18n": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/i18n.js",
                     "@bloom-gamekit/boot": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/boot.js",
                     "@bloom-gamekit/audio": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/audio.js",
                     "@bloom-gamekit/scenario": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/scenario.js",
@@ -28,11 +29,11 @@
             <section id="boot-screen" class="front-screen boot-screen" aria-labelledby="boot-title">
                 <div class="boot-card">
                     <img id="boot-mark" src="assets/duck-mark.svg" width="68" height="68" alt="" />
-                    <h1 id="boot-title">덕 볼링</h1>
-                    <progress id="boot-progress" max="1" aria-label="게임 로딩 진행률"></progress>
-                    <p id="boot-status" role="status">게임을 불러오는 중…</p>
-                    <a id="boot-retry" class="front-back" href="" hidden>다시 불러오기</a>
-                    <small id="product-version" class="product-version" title="게임 버전"
+                    <h1 id="boot-title" data-i18n="name">덕 볼링</h1>
+                    <progress id="boot-progress" max="1" aria-label="게임 로딩 진행률" data-i18n-aria-label="loadingProgress"></progress>
+                    <p id="boot-status" role="status" data-i18n="loading">게임을 불러오는 중…</p>
+                    <a id="boot-retry" class="front-back" href="" hidden data-i18n="reload">다시 불러오기</a>
+                    <small id="product-version" class="product-version" title="게임 버전" data-i18n-title="version"
                         >0.12.1</small
                     >
                 </div>
@@ -57,13 +58,13 @@
                     </div>
                     <div class="home-title">
                         <img src="assets/duck-mark.svg" width="36" height="36" alt="" />
-                        <h1 id="home-title" tabindex="-1">덕 볼링</h1>
+                        <h1 id="home-title" tabindex="-1" data-i18n="name">덕 볼링</h1>
                     </div>
                 </div>
                 <div class="home-menu">
                     <div class="front-actions">
                         <button type="button" id="play" class="front-primary">
-                            <span>게임 시작</span><span aria-hidden="true">→</span>
+                            <span data-i18n="play">게임 시작</span><span aria-hidden="true">→</span>
                         </button>
                         <button type="button" id="home-settings">
                             <svg
@@ -88,7 +89,7 @@
                                     stroke-linejoin="round"
                                 />
                             </svg>
-                            설정
+                            <span data-i18n="settings">설정</span>
                         </button>
                     </div>
                 </div>
@@ -101,12 +102,12 @@
             >
                 <header class="front-header">
                     <button type="button" id="maps-back" class="front-back">
-                        <span aria-hidden="true">←</span><span>돌아가기</span>
+                        <span aria-hidden="true">←</span><span data-i18n="back">돌아가기</span>
                     </button>
-                    <h1 id="maps-title" tabindex="-1">게임 시작</h1>
+                    <h1 id="maps-title" tabindex="-1" data-i18n="play">게임 시작</h1>
                     <img src="assets/duck-mark.svg" width="34" height="34" alt="" />
                 </header>
-                <div class="start-tabs" role="tablist" aria-label="게임 모드">
+                <div class="start-tabs" role="tablist" aria-label="게임 모드" data-i18n-aria-label="modes">
                     <button
                         id="campaign-tab"
                         type="button"
@@ -114,7 +115,7 @@
                         aria-selected="true"
                         aria-controls="campaign-panel"
                     >
-                        캠페인
+                        <span data-i18n="campaign">캠페인</span>
                     </button>
                     <button
                         id="duel-tab"
@@ -125,74 +126,74 @@
                         tabindex="-1"
                         hidden
                     >
-                        1대1 대전
+                        <span data-i18n="duel">1대1 대전</span>
                     </button>
                 </div>
                 <div id="campaign-panel" role="tabpanel" aria-labelledby="campaign-tab">
                     <p id="map-notice" class="map-notice" role="status" hidden></p>
                     <label class="map-bowler" id="bowler-picker" hidden>
-                        캐릭터
+                        <span data-i18n="character">캐릭터</span>
                         <select id="bowler-select"></select>
                     </label>
                     <div id="map-cards" class="map-cards"></div>
                 </div>
                 <div id="duel-panel" role="tabpanel" aria-labelledby="duel-tab" hidden>
                     <div id="duel-picker" class="duel-picker">
-                        <p class="duel-status">
+                        <p class="duel-status" data-i18n="duelRules">
                             내 코트에서 핀 300개를 먼저 쓰러뜨리면 승리! 6개마다 상대에게 특수
                             핀을 보내요. 공격에 맞으면 밀려나요.
                         </p>
                         <button type="button" id="duel-friend">
-                            <strong>친구와 대전</strong
-                            ><span>4자리 방 코드로 친구를 초대해요.</span>
+                            <strong data-i18n="friend">친구와 대전</strong
+                            ><span data-i18n="invite">4자리 방 코드로 친구를 초대해요.</span>
                         </button>
                         <label class="practice-level">
-                            AI 난이도
+                            <span data-i18n="aiLevel">AI 난이도</span>
                             <select id="duel-practice-level">
-                                <option value="beginner">입문</option>
-                                <option value="standard">일반</option>
+                                <option value="beginner" data-i18n="beginner">입문</option>
+                                <option value="standard" data-i18n="standard">일반</option>
                             </select>
                         </label>
                         <button type="button" id="duel-practice">
-                            <strong>AI 연습</strong><span>AI 오리와 바로 한 판 연습해요.</span>
+                            <strong data-i18n="practice">AI 연습</strong><span data-i18n="practiceDetail">AI 오리와 바로 한 판 연습해요.</span>
                         </button>
                         <p id="duel-picker-status" class="duel-status" role="status"></p>
                     </div>
-                    <section id="duel-lobby" class="duel-lobby" aria-label="친구와 대전" hidden>
+                    <section id="duel-lobby" class="duel-lobby" aria-label="친구와 대전" data-i18n-aria-label="friend" hidden>
                         <button type="button" id="duel-back" class="front-back">
-                            ← 대전 종류 선택
+                            <span data-i18n="backToDuel">← 대전 종류 선택</span>
                         </button>
-                        <h2>친구와 대전</h2>
+                        <h2 data-i18n="friend">친구와 대전</h2>
                         <p id="duel-lobby-status" class="duel-status" role="status"></p>
-                        <button id="duel-host" class="duel-primary" type="button">방 만들기</button>
+                        <button id="duel-host" class="duel-primary" type="button" data-i18n="host">방 만들기</button>
                         <div class="duel-share">
-                            <output id="duel-room" aria-label="내 방 코드" hidden></output>
-                            <button id="duel-copy" type="button" hidden>코드 복사</button>
+                            <output id="duel-room" aria-label="내 방 코드" data-i18n-aria-label="ownCode" hidden></output>
+                            <button id="duel-copy" type="button" hidden data-i18n="copy">코드 복사</button>
                         </div>
                         <form id="duel-join" class="duel-join">
-                            <label for="duel-code">친구의 방 코드</label>
+                            <label for="duel-code" data-i18n="friendCode">친구의 방 코드</label>
                             <input
                                 id="duel-code"
                                 type="text"
                                 inputmode="numeric"
                                 pattern="[0-9]{4}"
-                                placeholder="4자리 코드"
+                                placeholder="4자리 코드" data-i18n-placeholder="codePlaceholder"
                                 maxlength="4"
                                 autocomplete="off"
                                 required
                             />
-                            <button type="submit">참가</button>
+                            <button type="submit" data-i18n="join">참가</button>
                         </form>
                     </section>
                 </div>
             </section>
-            <section id="game-screen" class="game-screen" aria-label="덕 볼링 경기" hidden>
+            <section id="game-screen" class="game-screen" aria-label="덕 볼링 경기" data-i18n-aria-label="game" hidden>
                 <header class="duck-header">
-                    <h1>덕 볼링</h1>
+                    <h1 data-i18n="name">덕 볼링</h1>
                     <button
                         id="menu"
                         type="button"
-                        aria-label="메뉴"
+                        aria-label="메뉴" data-i18n-aria-label="menu"
                         aria-haspopup="dialog"
                         aria-controls="menu-dialog"
                     >
@@ -212,30 +213,30 @@
                         </svg>
                     </button>
                 </header>
-                <section class="round-hud" aria-label="라운드 진행">
+                <section class="round-hud" aria-label="라운드 진행" data-i18n-aria-label="progress">
                     <div class="round-info">
                         <strong id="round"></strong>
                         <span id="objective"></span>
                         <span id="augment-status" hidden></span>
                     </div>
-                    <div id="health" class="health" role="meter" aria-label="체력"></div>
+                    <div id="health" class="health" role="meter" aria-label="체력" data-i18n-aria-label="health"></div>
                     <div id="local-score" class="duel-score" hidden>
-                        <div><span>나</span><strong id="local-score-value"></strong></div>
+                        <div><span data-i18n="you">나</span><strong id="local-score-value"></strong></div>
                         <progress
                             id="local-score-progress"
                             value="0"
-                            aria-label="내 처치 점수"
+                            aria-label="내 처치 점수" data-i18n-aria-label="yourScore"
                         ></progress>
                     </div>
                     <div id="opponent-score" class="duel-score" hidden>
                         <div>
-                            <span id="opponent-score-label">상대</span
+                            <span id="opponent-score-label" data-i18n="opponent">상대</span
                             ><strong id="opponent-score-value"></strong>
                         </div>
                         <progress
                             id="opponent-score-progress"
                             value="0"
-                            aria-label="상대 처치 점수"
+                            aria-label="상대 처치 점수" data-i18n-aria-label="opponentScore"
                         ></progress>
                     </div>
                 </section>
@@ -246,7 +247,7 @@
                             tabindex="0"
                             width="640"
                             height="720"
-                            aria-label="덕 볼링 경기장"
+                            aria-label="덕 볼링 경기장" data-i18n-aria-label="court"
                         ></canvas>
                         <div id="duel-incoming" class="duel-transfer" role="status" hidden></div>
                     </div>
@@ -255,9 +256,9 @@
                             id="opponent-game"
                             width="640"
                             height="720"
-                            aria-label="상대 코트"
+                            aria-label="상대 코트" data-i18n-aria-label="opponentCourt"
                         ></canvas>
-                        <span id="opponent-court-label" class="court-label">상대 코트</span>
+                        <span id="opponent-court-label" class="court-label" data-i18n="opponentCourt">상대 코트</span>
                         <div id="duel-outgoing" class="duel-transfer" role="status" hidden></div>
                     </div>
                     <div
@@ -271,17 +272,17 @@
                 <section
                     id="first-run-guide"
                     class="first-run-guide"
-                    aria-label="첫 플레이 안내"
+                    aria-label="첫 플레이 안내" data-i18n-aria-label="firstGuide"
                     hidden
                 >
                     <span id="first-run-text" role="status" aria-live="polite"></span>
-                    <button id="first-run-skip" type="button">건너뛰기</button>
+                    <button id="first-run-skip" type="button" data-i18n="skip">건너뛰기</button>
                 </section>
-                <section class="move-controls" aria-label="대시와 굴리기">
+                <section class="move-controls" aria-label="대시와 굴리기" data-i18n-aria-label="controls">
                     <div
                         id="move-stick"
                         role="group"
-                        aria-label="왼쪽 대시. 원하는 방향을 길게 누르면 대시가 충전될 때마다 이동합니다. 키보드는 WASD."
+                        aria-label="왼쪽 대시. 원하는 방향을 길게 누르면 대시가 충전될 때마다 이동합니다. 키보드는 WASD." data-i18n-aria-label="moveAria"
                         tabindex="0"
                     >
                         <span class="stick-cross" aria-hidden="true">✥</span>
@@ -292,7 +293,7 @@
                             <i id="dash-charge-1" class="dash-charge full" aria-hidden="true"></i>
                             <i id="dash-charge-2" class="dash-charge full" aria-hidden="true"></i>
                         </div>
-                        <small aria-hidden="true">대시</small>
+                        <small aria-hidden="true" data-i18n="dash">대시</small>
                     </div>
                     <div class="shot-dock">
                         <div class="queued-shot">
@@ -301,7 +302,7 @@
                                 <strong id="shot-kind"></strong>
                                 <span id="shot-trait"></span>
                             </div>
-                            <span id="ammo" class="ammo">공 <b id="ammo-count"></b></span>
+                            <span id="ammo" class="ammo"><span data-i18n="balls">공</span> <b id="ammo-count"></b></span>
                         </div>
                         <div class="throw-control">
                             <canvas
@@ -309,7 +310,7 @@
                                 width="440"
                                 height="256"
                                 tabindex="0"
-                                aria-label="오른쪽 굴리기 영역"
+                                aria-label="오른쪽 굴리기 영역" data-i18n-aria-label="rollAria"
                             ></canvas>
                         </div>
                     </div>
@@ -319,7 +320,7 @@
                 <div id="menu-panel" class="popup-actions"></div>
             </dialog>
             <template id="game-intro">
-                <p>오리로 대시하고, 공을 굴려 몰려오는 핀을 쓰러뜨리세요.</p>
+                <p data-i18n="description">오리로 대시하고, 공을 굴려 몰려오는 핀을 쓰러뜨리세요.</p>
             </template>
             <output id="summary" hidden></output>
         </main>

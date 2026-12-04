@@ -45,3 +45,7 @@ npm test
 [덕 볼링 플레이](https://byh-playground.github.io/bloom-duck-bowling/)
 
 GitHub Pages가 `main` 브랜치 루트의 HTML·ES 모듈·CSS 원본을 별도 빌드 없이 배포합니다. Nightly 태그는 소스 시점을 표시하며 Pages 배포와 별개입니다. Pages 배포는 Stable 승격을 뜻하지 않습니다.
+
+## 언어
+
+한국어·영어를 지원합니다. 첫 접속은 브라우저 언어를 따르고, 지원하지 않는 언어는 영어를 사용합니다. `?lang=ko` / `?lang=en` 주소 또는 홈 설정의 언어 선택을 사용하세요. 소개 시연은 기록·언어 저장을 변경하지 않습니다.

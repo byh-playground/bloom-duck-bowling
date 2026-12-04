@@ -1,4 +1,5 @@
 import { ROUTES, isRouteUnlocked } from '../domain/arena.mjs';
+import { t } from './locale.mjs';
 
 const CARD_COLORS = {
     imageBackground: '--map-image-background',
@@ -57,7 +58,7 @@ export function bindTabs(tablist, onSelect) {
     return select;
 }
 
-function createMapCard({ id, label, card: art }, unlocked, onStart) {
+function createMapCard({ id, labelText, card: art }, unlocked, onStart) {
     const card = button('', () => onStart(id), 'map-card');
     for (const [field, property] of Object.entries(CARD_COLORS)) {
         if (art.colors[field]) card.style.setProperty(property, art.colors[field]);
@@ -71,11 +72,11 @@ function createMapCard({ id, label, card: art }, unlocked, onStart) {
     image.alt = '';
     image.className = 'map-card-art';
     const text = message('span', '', 'map-card-copy');
-    const status = message('span', unlocked ? '플레이 가능' : '잠김', 'map-card-status');
+    const status = message('span', unlocked ? t({ ko: "플레이 가능", en: "Play" }) : t({ ko: "잠김", en: "Locked" }), 'map-card-status');
     text.append(
         status,
-        message('strong', label),
-        message('span', unlocked ? art.description : art.locked, 'map-card-detail'),
+        message('strong', t(labelText)),
+        message('span', t(unlocked ? art.descriptionText : art.lockedText), 'map-card-detail'),
     );
     const arrow = message('span', '→', 'map-card-arrow');
     arrow.setAttribute('aria-hidden', 'true');

@@ -1,8 +1,15 @@
 // Presentation-only view; the canonical simulation snapshot remains unchanged.
 import { STAGE_MIN_KILLS } from '../domain/campaign.mjs';
+const DOUBLE_READY = Object.freeze({ ko: '더블샷 준비 · 다음 투구', en: 'Double shot ready · Next roll' });
+const DOUBLE_HINT = Object.freeze({ ko: '대시하면 더블샷 준비', en: 'Dash to prepare a double shot' });
 export function campaignHUD(game) {
     const trail = game.expedition;
     const alive = game.enemies.filter((pin) => pin.hp > 0);
+    const augmentationText = game.doubleArmed
+        ? DOUBLE_READY
+        : game.augments.includes('dash-double')
+          ? DOUBLE_HINT
+          : null;
     return {
         phase: game.phase,
         stageIndex: game.stageIndex,
@@ -26,11 +33,8 @@ export function campaignHUD(game) {
         bowlerPhase: game.boss.delivery?.phase || (game.boss.aiming ? 'aim' : 'idle'),
         pinWarnings: alive.some((pin) => pin.pinBlast) ? [true] : [],
         projectileWarnings: alive.some((pin) => pin.projectileWarning) ? [true] : [],
-        augmentationStatus: game.doubleArmed
-            ? '더블샷 준비 · 다음 투구'
-            : game.augments.includes('dash-double')
-              ? '대시하면 더블샷 준비'
-              : '',
+        augmentationStatus: augmentationText?.ko ?? '',
+        augmentationText,
     };
 }
 

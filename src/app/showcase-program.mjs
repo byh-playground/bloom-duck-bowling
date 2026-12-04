@@ -1,3 +1,5 @@
+import { t } from './locale.mjs';
+
 export const SHOWCASE_DURATION_MS = 17000;
 
 export const SHOWCASE_TIMELINE = [
@@ -5,8 +7,8 @@ export const SHOWCASE_TIMELINE = [
         atMs: 0,
         action: 'chapter',
         index: 1,
-        title: '공 한 발, 핀은 연쇄로',
-        caption: '숲 입구에서 굴린 공이 핀을 밀어 연쇄 타격을 만듭니다.',
+        title: t({ ko: "공 한 발, 핀은 연쇄로", en: "One roll, a chain of pins" }),
+        caption: t({ ko: "숲 입구에서 굴린 공이 핀을 밀어 연쇄 타격을 만듭니다.", en: "A ball rolls through the forest entrance, sending pins into chain collisions." }),
     },
     { atMs: 400, action: 'custom', name: 'start-grove' },
     { atMs: 1100, action: 'custom', name: 'straight-roll' },
@@ -14,8 +16,8 @@ export const SHOWCASE_TIMELINE = [
         atMs: 2900,
         action: 'chapter',
         index: 2,
-        title: '대시로 공을 회수',
-        caption: '튕겨 돌아오는 공에 닿으면 다시 굴릴 수 있습니다.',
+        title: t({ ko: "대시로 공을 회수", en: "Dash to recover balls" }),
+        caption: t({ ko: "튕겨 돌아오는 공에 닿으면 다시 굴릴 수 있습니다.", en: "Touch a returning ball to roll it again." }),
     },
     { atMs: 3400, action: 'custom', name: 'dash-forward' },
     { atMs: 4060, action: 'custom', name: 'dash-to-ball' },
@@ -25,8 +27,8 @@ export const SHOWCASE_TIMELINE = [
         atMs: 9600,
         action: 'chapter',
         index: 3,
-        title: '폭풍 길에서 훅 투구',
-        caption: '옆으로 대시해 빈틈을 만들고, 공에 회전을 줘 핀 무리를 노립니다.',
+        title: t({ ko: "폭풍 길에서 훅 투구", en: "Hook shots on Storm Trail" }),
+        caption: t({ ko: "옆으로 대시해 빈틈을 만들고, 공에 회전을 줘 핀 무리를 노립니다.", en: "Dash aside to make space, then curve the ball into a cluster of pins." }),
     },
     { atMs: 9600, action: 'custom', name: 'start-storm' },
     { atMs: 10300, action: 'custom', name: 'dash-right' },
