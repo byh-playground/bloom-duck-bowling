@@ -22,8 +22,14 @@ test('first-run hints follow successful actions and never require a fixed order'
     state.stageIndex = 1;
     assert.equal(firstRunHint(state), null);
     assert.equal(firstRunHint({ phase: 'choice', stageIndex: 0 }).target, '');
-    assert.equal(firstRunHint({ phase: 'playing', stageIndex: 0, bowlerPhase: 'swing' }).target, '');
-    assert.equal(firstRunHint({ phase: 'playing', stageIndex: 0, shots: 1, pinWarnings: [{}] }).target, 'move');
+    assert.equal(
+        firstRunHint({ phase: 'playing', stageIndex: 0, bowlerPhase: 'swing' }).target,
+        '',
+    );
+    assert.equal(
+        firstRunHint({ phase: 'playing', stageIndex: 0, shots: 1, pinWarnings: [{}] }).target,
+        'move',
+    );
 });
 
 test('failed attempts retain the first-run guide and existing records stay compatible', () => {
@@ -52,7 +58,10 @@ test('opening pins wait for an actual release; skipping restores ordinary pressu
     for (let i = 0; i < 600; i++) game.step(1 / 60);
     assert.equal(game.elapsed, 0);
     assert.equal(game.boss.hp, game.boss.maxHp);
-    assert.deepEqual(game.enemies.map(({ id, x, y }) => ({ id, x, y })), opening);
+    assert.deepEqual(
+        game.enemies.map(({ id, x, y }) => ({ id, x, y })),
+        opening,
+    );
     assert.equal(game.launch(-1, 0, -1080, 0), false);
     assert.equal(game.openingGuide, true);
     const ball = game.balls.find((candidate) => candidate.held && candidate.ready);

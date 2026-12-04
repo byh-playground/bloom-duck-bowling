@@ -1500,9 +1500,15 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
                 if (!aim.detached)
                     label(
                         c,
-                        (BALL_TYPES[type]?.nameText ? translate(BALL_TYPES[type].nameText) : translate({ ko: "기본", en: "Basic" })) +
+                        (BALL_TYPES[type]?.nameText
+                            ? translate(BALL_TYPES[type].nameText)
+                            : translate({ ko: '기본', en: 'Basic' })) +
                             ' · ' +
-                            (spin < 0 ? translate({ ko: "↶ 왼훅", en: "↶ Left hook" }) : spin > 0 ? translate({ ko: "오른훅 ↷", en: "Right hook ↷" }) : translate({ ko: "직선", en: "Straight" })),
+                            (spin < 0
+                                ? translate({ ko: '↶ 왼훅', en: '↶ Left hook' })
+                                : spin > 0
+                                  ? translate({ ko: '오른훅 ↷', en: 'Right hook ↷' })
+                                  : translate({ ko: '직선', en: 'Straight' })),
                         CAMERA.width / 2,
                         CAMERA.height - 55,
                         15,
@@ -1513,12 +1519,14 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
             if (!aim.detached) {
                 label(
                     c,
-                    translate({ ko: "힘 ", en: "Power " }) +
+                    translate({ ko: '힘 ', en: 'Power ' }) +
                         Math.round(power * 100) +
                         '%' +
                         (Math.abs(aim.spin || 0) > 0.01
                             ? ' · ' +
-                              (aim.spin < 0 ? translate({ ko: "왼 훅 ", en: "Left hook " }) : translate({ ko: "오른 훅 ", en: "Right hook " })) +
+                              (aim.spin < 0
+                                  ? translate({ ko: '왼 훅 ', en: 'Left hook ' })
+                                  : translate({ ko: '오른 훅 ', en: 'Right hook ' })) +
                               Math.round(Math.abs(aim.spin) * 100) +
                               '%'
                             : ''),
@@ -1529,7 +1537,10 @@ export function render(c, g, aim = null, view = CAMERA_VIEW) {
                 );
                 label(
                     c,
-                    translate({ ko: "반사·훅 예측 · 핀 충돌·회수 시 달라짐", en: "Bounce & hook preview · changes on impact or pickup" }),
+                    translate({
+                        ko: '반사·훅 예측 · 핀 충돌·회수 시 달라짐',
+                        en: 'Bounce & hook preview · changes on impact or pickup',
+                    }),
                     CAMERA.width / 2,
                     CAMERA.height - 11,
                     10,

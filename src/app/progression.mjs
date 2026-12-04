@@ -42,10 +42,9 @@ function validated(value) {
     const introComplete =
         value.introComplete === true || (value.introComplete === undefined && runs > 0);
     const mapRecords = Object.fromEntries(
-        ROUTES.filter(({ id }) => Object.hasOwn(value.mapRecords ?? {}, id)).map(({ id, trail }) => [
-            id,
-            mapRecord(value.mapRecords[id], trail.length),
-        ]),
+        ROUTES.filter(({ id }) => Object.hasOwn(value.mapRecords ?? {}, id)).map(
+            ({ id, trail }) => [id, mapRecord(value.mapRecords[id], trail.length)],
+        ),
     );
     return {
         version: 1,
@@ -77,7 +76,17 @@ export function saveProfile(storage, profile) {
 // `stage` is the highest reached room, including the room in which a run ended.
 export function recordRun(
     profile,
-    { stage = 0, won = false, total = 8, route, cleared = 0, kills = 0, combo = 0, strikes = 0, elapsedMs = 0 } = {},
+    {
+        stage = 0,
+        won = false,
+        total = 8,
+        route,
+        cleared = 0,
+        kills = 0,
+        combo = 0,
+        strikes = 0,
+        elapsedMs = 0,
+    } = {},
 ) {
     const p = validated(profile);
     const definition = ROUTES.find(({ id }) => id === route);

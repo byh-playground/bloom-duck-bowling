@@ -4,7 +4,8 @@ import { reflectorIsActive, resolveReflectors } from './terrain.mjs';
 // Live balls and the shot preview share the same motion and static terrain contacts.
 export const BALL_TYPES = {
     basic: {
-        name: '기본', nameText: { ko: "기본", en: "Basic" },
+        name: '기본',
+        nameText: { ko: '기본', en: 'Basic' },
         mass: 16,
         speed: 1,
         drag: 0.29,
@@ -13,7 +14,8 @@ export const BALL_TYPES = {
         curve: 1.25,
     },
     heavy: {
-        name: '중량', nameText: { ko: "중량", en: "Heavy" },
+        name: '중량',
+        nameText: { ko: '중량', en: 'Heavy' },
         mass: 32,
         speed: 0.78,
         drag: 0.2,
@@ -22,7 +24,8 @@ export const BALL_TYPES = {
         curve: 0.6,
     },
     spinner: {
-        name: '회전', nameText: { ko: "회전", en: "Spin" },
+        name: '회전',
+        nameText: { ko: '회전', en: 'Spin' },
         mass: 13,
         speed: 0.92,
         drag: 0.29,
@@ -31,7 +34,8 @@ export const BALL_TYPES = {
         curve: 2.2,
     },
     rubber: {
-        name: '탄성', nameText: { ko: "탄성", en: "Bouncy" },
+        name: '탄성',
+        nameText: { ko: '탄성', en: 'Bouncy' },
         mass: 9,
         speed: 1,
         drag: 0.18,

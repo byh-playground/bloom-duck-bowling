@@ -13,7 +13,7 @@ export function installBowlingShowcase() {
         (_, tick) => ({ tick, action: 'custom', name: FRAME_PREFIX + tick }),
     );
     const player = installShowcase({
-        title: t({ ko: "덕 볼링", en: "Duck Bowling" }),
+        title: t({ ko: '덕 볼링', en: 'Duck Bowling' }),
         locale: LOCALE.locale,
         launcher: '#play',
         playSelector: '#play',

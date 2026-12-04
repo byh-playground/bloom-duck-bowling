@@ -64,10 +64,7 @@ const MIX = {
         combo: {
             category: 'signal',
             priority: 5,
-            layers: [
-                tone(520, 690, 95, 0.24, 'triangle'),
-                tone(780, 1040, 100, 0.2, 'sine', 45),
-            ],
+            layers: [tone(520, 690, 95, 0.24, 'triangle'), tone(780, 1040, 100, 0.2, 'sine', 45)],
         },
         strike: {
             category: 'signal',

@@ -72,7 +72,11 @@ function createMapCard({ id, labelText, card: art }, unlocked, onStart) {
     image.alt = '';
     image.className = 'map-card-art';
     const text = message('span', '', 'map-card-copy');
-    const status = message('span', unlocked ? t({ ko: "플레이 가능", en: "Play" }) : t({ ko: "잠김", en: "Locked" }), 'map-card-status');
+    const status = message(
+        'span',
+        unlocked ? t({ ko: '플레이 가능', en: 'Play' }) : t({ ko: '잠김', en: 'Locked' }),
+        'map-card-status',
+    );
     text.append(
         status,
         message('strong', t(labelText)),

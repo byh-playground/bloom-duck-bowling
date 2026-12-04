@@ -23,7 +23,10 @@ test('combo audio is emitted only on threshold crossing and a strike only once',
         scoring.damage(pin, serial, { direct: i === 0, defeated: true });
         scoring.damage(pin, serial);
     }
-    assert.deepEqual(sounds.map(([event]) => event), ['combo', 'combo', 'strike']);
+    assert.deepEqual(
+        sounds.map(([event]) => event),
+        ['combo', 'combo', 'strike'],
+    );
     assert.equal(scoring.best, 10);
     assert.equal(scoring.strikes, 1);
 });
@@ -36,11 +39,26 @@ test('lightweight HUD matches the public snapshot and diagnostics are sampled', 
         const hud = campaignHUD(game);
         const snapshot = game.snapshot();
         for (const key of [
-            'phase', 'stageIndex', 'stage', 'hp', 'alive', 'ready', 'nextBallType',
-            'shots', 'hits', 'pickups', 'dashStarts', 'bowlerPhase', 'augmentationStatus',
-        ]) assert.deepEqual(hud[key], snapshot[key], key);
+            'phase',
+            'stageIndex',
+            'stage',
+            'hp',
+            'alive',
+            'ready',
+            'nextBallType',
+            'shots',
+            'hits',
+            'pickups',
+            'dashStarts',
+            'bowlerPhase',
+            'augmentationStatus',
+        ])
+            assert.deepEqual(hud[key], snapshot[key], key);
         assert.equal(Boolean(hud.pinWarnings.length), Boolean(snapshot.pinWarnings.length));
-        assert.equal(Boolean(hud.projectileWarnings.length), Boolean(snapshot.projectileWarnings.length));
+        assert.equal(
+            Boolean(hud.projectileWarnings.length),
+            Boolean(snapshot.projectileWarnings.length),
+        );
     }
     const sampler = createDiagnosticSampler();
     let count = 0;

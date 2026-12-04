@@ -6,8 +6,14 @@ const base = bowlerDefinitions.find((definition) => definition.id === DEFAULT_BO
 if (!base) throw new Error('Default bowler definition is missing');
 
 function freezeBowler(definition) {
-    const { id, label, labelText, radius = base.radius, palette = {}, draw } =
-        withTextPairs(definition, ['label']);
+    const {
+        id,
+        label,
+        labelText,
+        radius = base.radius,
+        palette = {},
+        draw,
+    } = withTextPairs(definition, ['label']);
     if (
         !id ||
         typeof label !== 'string' ||
