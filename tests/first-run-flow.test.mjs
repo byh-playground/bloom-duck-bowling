@@ -21,12 +21,19 @@ test('first-run hints follow successful actions and never require a fixed order'
     assert.equal(firstRunHint(state).target, 'move');
     state.stageIndex = 1;
     assert.equal(firstRunHint(state), null);
-    assert.equal(firstRunHint({ phase: 'choice', stageIndex: 0 }), null);
+    assert.equal(firstRunHint({ phase: 'choice', stageIndex: 0 }).target, '');
+    assert.equal(firstRunHint({ phase: 'playing', stageIndex: 0, bowlerPhase: 'swing' }).target, '');
+    assert.equal(firstRunHint({ phase: 'playing', stageIndex: 0, shots: 1, pinWarnings: [{}] }).target, 'move');
 });
 
 test('failed attempts retain the first-run guide and existing records stay compatible', () => {
     let raw = null;
-    const storage = { getItem: () => raw, setItem: (_key, value) => { raw = value; } };
+    const storage = {
+        getItem: () => raw,
+        setItem: (_key, value) => {
+            raw = value;
+        },
+    };
     assert.equal(loadProfile(storage).introComplete, false);
     const attempted = recordRun(defaultProfile(), { stage: 1 });
     assert.equal(attempted.introComplete, false);
@@ -62,4 +69,27 @@ test('opening pins wait for an actual release; skipping restores ordinary pressu
     const regular = new CampaignGame(42, { expedition: true });
     regular.step(1 / 60);
     assert.deepEqual(skipped.snapshot(), regular.snapshot());
+});
+
+test('map records are independent, monotonic, and keep the fastest valid clear', () => {
+    const result = {
+        route: 'grove',
+        stage: 5,
+        total: 5,
+        won: true,
+        cleared: 5,
+        kills: 20,
+        combo: 8,
+        strikes: 1,
+        elapsedMs: 120000,
+    };
+    let profile = recordRun(defaultProfile(), result);
+    profile = recordRun(profile, { ...result, kills: 10, combo: 3, elapsedMs: 180000 });
+    profile = recordRun(profile, { ...result, route: 'storm', won: false, cleared: 1 });
+    assert.equal(profile.mapRecords.grove.runs, 2);
+    assert.equal(profile.mapRecords.grove.bestKills, 20);
+    assert.equal(profile.mapRecords.grove.bestCombo, 8);
+    assert.equal(profile.mapRecords.grove.bestWinMs, 120000);
+    assert.equal(profile.mapRecords.storm.bestCleared, 1);
+    assert.equal(profile.mapRecords.storm.bestWinMs, 0);
 });
