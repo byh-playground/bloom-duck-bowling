@@ -32,6 +32,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
     const pickerStatus = $('duel-picker-status');
     const friend = $('duel-friend');
     const practice = $('duel-practice');
+    const practiceLevel = $('duel-practice-level');
     const lobby = $('duel-lobby');
     const host = $('duel-host');
     const join = $('duel-join');
@@ -70,7 +71,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         if (!previous?.finished) return;
         const isPractice = previous.practice;
         exit();
-        if (isPractice) void start('practice');
+        if (isPractice) void start('practice', undefined, previous.difficulty);
         else host.focus({ preventScroll: true });
     }
 
@@ -81,7 +82,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         lobby.hidden = true;
     }
 
-    async function start(role, roomCode) {
+    async function start(role, roomCode, difficulty = practiceLevel.value) {
         if (active) return;
         const isPractice = role === 'practice';
         const attempt = {
@@ -92,6 +93,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
             side: role === 'join' ? 1 : 0,
             finished: false,
             practice: isPractice,
+            difficulty: isPractice ? difficulty : null,
             status: '',
         };
         active = attempt;
@@ -107,6 +109,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
             attempt.controller = openMatch({
                 role,
                 code: roomCode,
+                difficulty: attempt.difficulty,
                 version: $('product-version').textContent.trim(),
                 signal: attempt.abort.signal,
                 onRoom(value) {

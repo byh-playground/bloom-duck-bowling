@@ -147,7 +147,9 @@ export class CampaignGame extends BowlingGame {
         this.choices = [];
         this.stageClears = 0;
         this.scoreFeedback = [];
-        this.scoring = new BowlingScore(this.scoreFeedback);
+        this.scoring = new BowlingScore(this.scoreFeedback, (event, strength) =>
+            this.onEvent?.(event, undefined, strength),
+        );
         this.doubleArmed = false;
         this.vaultStarts = 0;
         this.secondRollStarts = 0;

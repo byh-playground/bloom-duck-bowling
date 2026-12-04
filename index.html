@@ -140,12 +140,19 @@
                     <div id="duel-picker" class="duel-picker">
                         <p class="duel-status">
                             내 코트에서 핀 300개를 먼저 쓰러뜨리면 승리! 6개마다 상대에게 특수
-                            핀을 보내요.
+                            핀을 보내요. 공격에 맞으면 밀려나요.
                         </p>
                         <button type="button" id="duel-friend">
                             <strong>친구와 대전</strong
                             ><span>4자리 방 코드로 친구를 초대해요.</span>
                         </button>
+                        <label class="practice-level">
+                            AI 난이도
+                            <select id="duel-practice-level">
+                                <option value="beginner">입문</option>
+                                <option value="standard">일반</option>
+                            </select>
+                        </label>
                         <button type="button" id="duel-practice">
                             <strong>AI 연습</strong><span>AI 오리와 바로 한 판 연습해요.</span>
                         </button>
@@ -209,6 +216,7 @@
                     <div class="round-info">
                         <strong id="round"></strong>
                         <span id="objective"></span>
+                        <span id="augment-status" hidden></span>
                     </div>
                     <div id="health" class="health" role="meter" aria-label="체력"></div>
                     <div id="local-score" class="duel-score" hidden>

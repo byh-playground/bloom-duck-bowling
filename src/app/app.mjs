@@ -23,6 +23,8 @@ import { DUEL_SPECIAL_KILLS } from '../domain/duel-pins.mjs';
 import { duckAimOpen, duckDashOpen } from '../domain/duck-recoil.mjs';
 import { renderThrowPad } from '../presentation/throw-pad.mjs';
 import { firstRunHint } from './first-run.mjs';
+import { campaignHUD, createDiagnosticSampler } from './campaign-hud.mjs';
+import { augmentSynergy } from './augment-guide.mjs';
 const SHOT_LABELS = {
     basic: ['기본 공', '균형'],
     heavy: ['무거운 공', '강한 충돌'],
@@ -133,9 +135,10 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             expedition: true,
             openingGuide,
             onEvent: audio
-                ? (kind, impulse) => {
+                ? (kind, impulse, feedbackStrength) => {
                       const strength =
-                          impulse === undefined ? 1 : Math.min(1, 0.35 + impulse / 500);
+                          feedbackStrength ??
+                          (impulse === undefined ? 1 : Math.min(1, 0.35 + impulse / 500));
                       audio.play(kind, strength);
                   }
                 : undefined,
@@ -160,6 +163,16 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     let moveX = 0;
     let moveY = 0;
     const inputMetrics = [];
+    const sampleDiagnostics = createDiagnosticSampler();
+    const diagnostics = $('summary');
+    let lastProfileJSON;
+    function publishProfile() {
+        const json = JSON.stringify(profile);
+        if (json !== lastProfileJSON) {
+            diagnostics.dataset.profile = json;
+            lastProfileJSON = json;
+        }
+    }
     const matchPlayer = (match = duel?.match) => match?.game.players[match.side] ?? game;
     const canPlay = () => {
         const match = duel?.match;
@@ -297,6 +310,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     function startRun(route) {
         clearInput();
         inputMetrics.length = 0;
+        sampleDiagnostics.reset();
         guideActive = !showcaseDemo && route === 'grove' && !profile.introComplete;
         game = newGame(route, profile.unlocks, guideActive);
         input.keyAngle = -Math.PI / 2;
@@ -654,8 +668,10 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                 'augment',
             );
             card.append(message('strong', option.name), message('span', option.description));
-            if (guideActive && option.id === 'dash-double')
-                card.append(message('small', '추천 · 대시와 투구를 연결해요.'));
+            const synergy = augmentSynergy(option.id, game.augments);
+            if (synergy) card.append(message('small', '조합 · ' + synergy, 'augment-synergy'));
+            else if (guideActive && option.id === 'dash-double')
+                card.append(message('small', '추천 · 대시와 투구를 연결해요.', 'augment-synergy'));
             o.append(card);
         }
         o.append(message('p', '선택하면 체력 1칸 회복'));
@@ -774,6 +790,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         gameScreen.dataset.mode = match.practice ? 'practice' : 'duel';
         gameScreen.dataset.side = String(match.side);
         health.hidden = true;
+        $('augment-status').hidden = true;
         localScore.box.hidden = false;
         opponentScore.box.hidden = false;
         const opponentLabel = match.practice ? 'AI' : '상대';
@@ -840,7 +857,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         const ready = local.balls.filter((ball) => ball.ready).length;
         if ((!canPlay() || !duckAimOpen(local.boss)) && (aim || input.id !== null)) input.cancel();
         movement.refresh();
-        setText($('round'), practice ? 'AI 연습' : '1대1 대전');
+        setText($('round'), practice ? (match.difficulty === 'beginner' ? 'AI 입문' : 'AI 일반') : '1대1 대전');
         setText(
             $('objective'),
             status || `다음 전송 ${local.score % DUEL_SPECIAL_KILLS}/${DUEL_SPECIAL_KILLS}`,
@@ -904,6 +921,9 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                 needs.push('보스 핀');
         }
         setText($('objective'), needs.join(' · '));
+        const augmentStatus = $('augment-status');
+        augmentStatus.hidden = !s.augmentationStatus || s.phase !== 'playing';
+        if (!augmentStatus.hidden) setText(augmentStatus, s.augmentationStatus);
         updateHealth(s.hp);
     }
     function updateControls(s, player) {
@@ -960,7 +980,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                         : '오른쪽 굴리기. 보낼 방향으로 밀고 놓으세요. 끝을 휘면 훅.',
         );
     }
-    function update() {
+    function update(fromFrame = false) {
         if (duel?.match) {
             renderDuelFrame();
             return;
@@ -971,20 +991,23 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             renderGuide(null);
             delete summary.dataset.state;
             delete summary.dataset.inputMetrics;
-            summary.dataset.profile = JSON.stringify(profile);
+            publishProfile();
             return;
         }
         if ((game.phase !== 'playing' || !duckAimOpen(game.boss)) && (aim || input.id !== null))
             input.cancel();
-        const s = game.snapshot();
+        // Keep the full snapshot contract for QA, but the per-frame HUD only reads what it draws.
+        const s = campaignHUD(game);
         updateRound(s);
         renderGuide(s);
         updateControls(s, game);
         menuButton.hidden = s.phase === 'won' || s.phase === 'lost';
         showOverlay();
-        summary.dataset.state = JSON.stringify(s);
-        summary.dataset.inputMetrics = JSON.stringify(inputMetrics);
-        summary.dataset.profile = JSON.stringify(profile);
+        if (sampleDiagnostics.shouldSample(performance.now(), s.phase, !fromFrame || showcaseDemo)) {
+            summary.dataset.state = JSON.stringify(game.snapshot());
+            summary.dataset.inputMetrics = JSON.stringify(inputMetrics);
+        }
+        publishProfile();
     }
     function repeatHeldDash() {
         const b = game.boss;
@@ -1043,11 +1066,11 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         }
         render(ctx, game, aim ? { ...aim, detached: true } : null);
         if (showcaseDemo) {
-            update();
+            update(true);
             return;
         }
         paintThrowPad(game, game.balls.filter((b) => b.ready).length);
-        update();
+        update(true);
     }
     function paintThrowPad(player, ready, paused = false) {
         const box = throwPad.getBoundingClientRect(),

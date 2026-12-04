@@ -61,6 +61,23 @@ const MIX = {
             priority: 6,
             layers: [noise(550, 65, 0.4), tone(175, 60, 140, 0.62, 'sine')],
         },
+        combo: {
+            category: 'signal',
+            priority: 5,
+            layers: [
+                tone(520, 690, 95, 0.24, 'triangle'),
+                tone(780, 1040, 100, 0.2, 'sine', 45),
+            ],
+        },
+        strike: {
+            category: 'signal',
+            priority: 7,
+            layers: [
+                tone(392, 392, 90, 0.24),
+                tone(523, 523, 110, 0.23, 'triangle', 60),
+                tone(784, 1046, 180, 0.28, 'sine', 120),
+            ],
+        },
         clear: {
             category: 'signal',
             gapMs: 0,

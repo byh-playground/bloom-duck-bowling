@@ -1005,8 +1005,10 @@ function scoreFeedback(c, events, shift = { x: 0, y: 0 }, view) {
         );
         c.save();
         c.globalAlpha = fade * appear;
-        scoreCard(c, { x, y, w: 140, h: 41, fill: '#243f3b', stroke: '#b9e6b0' });
-        label(c, '×' + String(combo.count), x - 27, y + 1, 28, '#fff1b2');
+        const strong = combo.count >= 5;
+        const accent = combo.count >= 10 ? '#f4d486' : '#b9e6b0';
+        scoreCard(c, { x, y, w: 140, h: 41, fill: '#243f3b', stroke: accent });
+        label(c, '×' + String(combo.count), x - 27, y + 1, strong ? 30 : 28, '#fff1b2');
         label(c, 'COMBO', x + 27, y + 2, 16, '#ddf7de');
         c.restore();
     }

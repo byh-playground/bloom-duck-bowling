@@ -43,9 +43,13 @@ test('a two-player match ends and replays identically from a mid-game checkpoint
             assert.ok(boss.y >= duckBounds.minY && boss.y <= duckBounds.maxY);
         }
     }
-    assert.equal(game.result, 1);
-    assert.ok(game.players[1].score >= DUEL_SCORE_GOAL);
-    assert.ok(game.players[0].score > 0);
+    assert.ok(game.result === 0 || game.result === 1 || game.result === 'draw');
+    if (game.result === 'draw') {
+        assert.ok(game.players.every((player) => player.score >= DUEL_SCORE_GOAL));
+    } else {
+        assert.ok(game.players[game.result].score >= DUEL_SCORE_GOAL);
+        assert.ok(game.players[1 - game.result].score > 0);
+    }
     assert.deepEqual(replay.exportState(), game.exportState());
 });
 

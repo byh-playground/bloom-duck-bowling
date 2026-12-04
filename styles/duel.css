@@ -289,3 +289,21 @@
         animation: none;
     }
 }
+
+.practice-level {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.practice-level select {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--duck-border);
+    border-radius: 8px;
+    background: var(--duck-button);
+    color: var(--duck-ink);
+    font: inherit;
+}

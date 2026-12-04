@@ -5,7 +5,7 @@ import { MANUAL } from './locomotion.mjs';
 import { nextRandom } from './random.mjs';
 import { reflectorIsActive, reflectorOverlaps } from './terrain.mjs';
 
-const PRACTICE = Object.freeze({
+const STANDARD = Object.freeze({
     reactionMs: 250,
     firstShotMs: 1250,
     shotIntervalMs: 2000,
@@ -15,6 +15,17 @@ const PRACTICE = Object.freeze({
     defendDistance: 200,
 });
 
+export const PRACTICE_LEVELS = Object.freeze({
+    beginner: Object.freeze({
+        ...STANDARD,
+        reactionMs: STANDARD.reactionMs * 2,
+        firstShotMs: STANDARD.firstShotMs * 2,
+        shotIntervalMs: STANDARD.shotIntervalMs * 1.5,
+        repositionMs: STANDARD.repositionMs * 1.5,
+        aimError: STANDARD.aimError * 2,
+    }),
+    standard: STANDARD,
+});
 const IDLE = Object.freeze({ moveX: 0, moveY: 0 });
 const DASH_REACH = MANUAL.burstSpeed * MANUAL.burstDuration;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -67,9 +78,9 @@ function safeDash(player, targetX, targetY, danger) {
     return best;
 }
 
-function aimedShot(player, target, aimError) {
+function aimedShot(player, target, aimError, config) {
     const duck = player.boss;
-    const speed = PRACTICE.shotSpeed * BALL_TYPES[player.selectedType].speed;
+    const speed = config.shotSpeed * BALL_TYPES[player.selectedType].speed;
     const lead = SWING_TIME + distanceTo(duck, target) / speed;
     const x = target.x + (target.moveVx ?? target.vx ?? 0) * lead * 0.5 + aimError;
     const y = target.y + (target.moveVy ?? target.vy ?? 0) * lead * 0.5;
@@ -77,8 +88,8 @@ function aimedShot(player, target, aimError) {
     return {
         ...IDLE,
         shot: {
-            vx: Math.cos(angle) * PRACTICE.shotSpeed,
-            vy: Math.sin(angle) * PRACTICE.shotSpeed,
+            vx: Math.cos(angle) * config.shotSpeed,
+            vy: Math.sin(angle) * config.shotSpeed,
             spin: 0,
         },
     };
@@ -86,9 +97,10 @@ function aimedShot(player, target, aimError) {
 
 // Practice shares the player's action interface. Decision timers and shot error stay in the input
 // producer, so neither the arena rules nor the online game's rollback snapshots need a bot state.
-export function createDuelBot() {
+export function createDuelBot(difficulty = 'standard') {
+    const config = PRACTICE_LEVELS[difficulty] ?? STANDARD;
     let nextDecisionMs = 0;
-    let nextShotMs = PRACTICE.firstShotMs;
+    let nextShotMs = config.firstShotMs;
     let nextRepositionMs = 0;
     let randomSeed;
 
@@ -98,7 +110,7 @@ export function createDuelBot() {
         const nowMs = game.clock.nowMs;
         if (nowMs < nextDecisionMs || duck.hp <= 0 || duck.delivery || duck.dashRemaining > 0)
             return IDLE;
-        nextDecisionMs = nowMs + PRACTICE.reactionMs;
+        nextDecisionMs = nowMs + config.reactionMs;
 
         const targetPin = nearestPin(game.pins, side, duck);
         const canDash = player.dashCharges > 0 && duckDashOpen(duck);
@@ -106,13 +118,13 @@ export function createDuelBot() {
         if (canShoot && targetPin && nowMs >= nextShotMs) {
             const draw = nextRandom(randomSeed ?? game.seed ^ side);
             randomSeed = draw.seed;
-            nextShotMs = nowMs + PRACTICE.shotIntervalMs;
-            return aimedShot(player, targetPin, (draw.value - 0.5) * PRACTICE.aimError);
+            nextShotMs = nowMs + config.shotIntervalMs;
+            return aimedShot(player, targetPin, (draw.value - 0.5) * config.aimError, config);
         }
 
         if (canDash && nowMs >= nextRepositionMs) {
-            nextRepositionMs = nowMs + PRACTICE.repositionMs;
-            if (targetPin && !canShoot && distanceTo(duck, targetPin) < PRACTICE.defendDistance) {
+            nextRepositionMs = nowMs + config.repositionMs;
+            if (targetPin && !canShoot && distanceTo(duck, targetPin) < config.defendDistance) {
                 const escape = safeDash(
                     player,
                     duck.x + (duck.x - targetPin.x),
