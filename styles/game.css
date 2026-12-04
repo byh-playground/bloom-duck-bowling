@@ -491,3 +491,34 @@ h1 {
         width: 9px;
     }
 }
+
+/* Compact contextual help stays outside the court and never owns gameplay input. */
+.first-run-guide {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 4px 0 8px;
+    color: var(--duck-ink);
+    background: var(--duck-panel);
+    border: 1px solid var(--duck-border);
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+.first-run-guide button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 7px;
+    color: var(--duck-muted-ink);
+    border: 0;
+    background: transparent;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.game-screen[data-guide-target='throw'] .throw-control,
+.game-screen[data-guide-target='move'] #move-stick {
+    outline: 2px solid var(--duck-focus);
+    outline-offset: -2px;
+}

@@ -22,6 +22,7 @@ import { DUEL_SCORE_GOAL } from '../domain/duel.mjs';
 import { DUEL_SPECIAL_KILLS } from '../domain/duel-pins.mjs';
 import { duckAimOpen, duckDashOpen } from '../domain/duck-recoil.mjs';
 import { renderThrowPad } from '../presentation/throw-pad.mjs';
+import { firstRunHint } from './first-run.mjs';
 const SHOT_LABELS = {
     basic: ['기본 공', '균형'],
     heavy: ['무거운 공', '강한 충돌'],
@@ -124,12 +125,13 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         bowlerSelect.value = DEFAULT_BOWLER;
         $('bowler-picker').hidden = false;
     }
-    const newGame = (route, unlocks) =>
+    const newGame = (route, unlocks, openingGuide) =>
         new CampaignGame(seed ?? 42, {
             route,
             unlocks,
             bowler: bowlerSelect.value || DEFAULT_BOWLER,
             expedition: true,
+            openingGuide,
             onEvent: audio
                 ? (kind, impulse) => {
                       const strength =
@@ -151,6 +153,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         showcaseOpen = false,
         mutedBeforeShowcase = false;
     let duel = null;
+    let guideActive = false;
     let campaignKeys;
     let moveX = 0;
     let moveY = 0;
@@ -274,7 +277,10 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
     function startRun(route) {
         clearInput();
         inputMetrics.length = 0;
-        game = newGame(route, profile.unlocks);
+        guideActive = !showcaseDemo && route === 'grove' && !profile.introComplete;
+        game = newGame(route, profile.unlocks, guideActive);
+        input.keyAngle = -Math.PI / 2;
+        input.keyPower = 0.7;
         displayedShot = undefined;
         recorded = false;
         overlayKey = '';
@@ -285,7 +291,30 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             loop.start();
         }
     }
+    function completeGuide() {
+        if (!guideActive) return;
+        guideActive = false;
+        if (game) game.openingGuide = false;
+        profile = { ...profile, introComplete: true };
+        saveFailed = saveProfile(storage, profile) === false;
+    }
+    function renderGuide(s) {
+        if (guideActive && s?.stageIndex > 0) completeGuide();
+        const hint = guideActive && !menuPage && !showcaseOpen ? firstRunHint(s) : null;
+        $('first-run-guide').hidden = !hint;
+        if (hint) {
+            setText($('first-run-text'), hint.text);
+            gameScreen.dataset.guideTarget = hint.target;
+        } else delete gameScreen.dataset.guideTarget;
+    }
+    $('first-run-skip').addEventListener('click', () => {
+        completeGuide();
+        update();
+        canvas.focus({ preventScroll: true });
+    });
     function leaveRun() {
+        guideActive = false;
+        renderGuide(null);
         const unlockNotices = game.elapsed > 1 ? persistRun() : [];
         clearInput();
         game = null;
@@ -376,6 +405,19 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             render(o) {
                 const controls = button('조작법', () => openControls(page));
                 o.append(controls);
+                if (!game && !duel?.match) {
+                    const guide = button(
+                        profile.introComplete ? '첫 플레이 안내 켜기' : '첫 플레이 안내 끄기',
+                        () => {
+                            profile = { ...profile, introComplete: !profile.introComplete };
+                            saveFailed = saveProfile(storage, profile) === false;
+                            guide.textContent = profile.introComplete
+                                ? '첫 플레이 안내 켜기'
+                                : '첫 플레이 안내 끄기';
+                        },
+                    );
+                    o.append(guide);
+                }
                 if (audio) {
                     const sound = button('소리', () => {
                         audio.setMuted(!audio.muted);
@@ -564,6 +606,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             ),
         );
         overlayTitle(o, '증강 선택');
+        if (guideActive) o.append(message('p', '하나를 골라 이번 도전에서 강해지세요.'));
         for (const option of game.choices) {
             const card = button(
                 '',
@@ -577,6 +620,8 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
                 'augment',
             );
             card.append(message('strong', option.name), message('span', option.description));
+            if (guideActive && option.id === 'dash-double')
+                card.append(message('small', '추천 · 대시와 투구를 연결해요.'));
             o.append(card);
         }
         o.append(message('p', '선택하면 체력 1칸 회복'));
@@ -671,6 +716,8 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         overlayKey = '';
     }
     function enterDuel() {
+        guideActive = false;
+        renderGuide(null);
         const match = duel.match;
         clearInput();
         clearDuelOverlay();
@@ -725,8 +772,14 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         const panel = message('div', '', 'popup-actions result-panel');
         const title = value === 'draw' ? '무승부' : value === match.side ? '승리!' : '패배';
         overlayTitle(panel, title);
-        const back = button('돌아가기', duel.exit, 'primary');
-        panel.append(back);
+        panel.append(
+            message(
+                'p',
+                `나 ${match.game.players[match.side].score}점 · 상대 ${match.game.players[1 - match.side].score}점`,
+            ),
+        );
+        const back = button(match.practice ? '다시 연습하기' : '다시 대전하기', duel.retry, 'primary');
+        panel.append(back, button('대전 선택', duel.exit));
         overlay.replaceChildren(panel);
         overlay.classList.add('result-overlay');
         overlay.hidden = false;
@@ -868,6 +921,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
         movement.refresh();
         const summary = $('summary');
         if (!game) {
+            renderGuide(null);
             delete summary.dataset.state;
             delete summary.dataset.inputMetrics;
             summary.dataset.profile = JSON.stringify(profile);
@@ -877,6 +931,7 @@ export function startBowling({ beforeStep = null, stepRate = 1, seed, showcaseDe
             input.cancel();
         const s = game.snapshot();
         updateRound(s);
+        renderGuide(s);
         updateControls(s, game);
         menuButton.hidden = s.phase === 'won' || s.phase === 'lost';
         showOverlay();

@@ -100,6 +100,7 @@ export class CampaignGame extends BowlingGame {
             pace = BATTLE_PACE,
             shotSeed = seed,
             expedition = false,
+            openingGuide = false,
             onEvent,
             bowler,
         } = {},
@@ -136,6 +137,7 @@ export class CampaignGame extends BowlingGame {
         this.endless = false;
         this.airCatches = 0;
         this.route = ACTIVE_ROUTE.id;
+        this.openingGuide = Boolean(openingGuide && expedition && this.route === DEFAULT_ROUTE);
         this.expedition = expedition ? createExpedition(this.route, shotSeed) : null;
         if (this.expedition) this.arena = this.boss.arena = this.expedition.room.arena;
         this.stageIndex = 0;
@@ -474,11 +476,15 @@ export class CampaignGame extends BowlingGame {
         if (this.phase !== 'playing' || !Number.isFinite(dt) || dt <= 0) return;
         this.scoring.advance(dt, this.time);
         const realDt = dt * this.realTimeScale;
-        this.stageTime += realDt;
-        this.elapsed += realDt;
+        // Hold only the opening rack until the first ball actually leaves the hand.
+        const holdOpening = this.openingGuide && this.stats.shots === 0;
+        if (!holdOpening) {
+            this.stageTime += realDt;
+            this.elapsed += realDt;
+        }
         if (this.expedition) this.duckBounds = expeditionDuckBounds(this.expedition, this.boss);
         for (const rack of this.pinRacks) {
-            if (!rack.active) continue;
+            if (!rack.active || holdOpening) continue;
             rack.age += dt;
             if (
                 rack.age >= PIN_APPROACH_SECONDS ||
@@ -495,13 +501,14 @@ export class CampaignGame extends BowlingGame {
         this.pinRacks = this.pinRacks.filter((rack) => rack.active);
         const dashSegment = this.boss.dashRemaining > 0 ? { x: this.boss.x, y: this.boss.y } : null;
         advanceDashPose(this.boss, dt);
-        super.tick(dt);
+        super.tick(dt, { holdPins: holdOpening });
+        if (this.stats.shots > 0) this.openingGuide = false;
         if (this.phase === 'lost') return;
         afterBattleStep(this, dt, dashSegment);
         if (this.stageBossId && !this.enemies.some((e) => e.id === this.stageBossId && e.hp > 0))
             this.stageBossDefeated = true;
         if (this.expedition) {
-            this.tickExpedition();
+            if (!holdOpening) this.tickExpedition();
             advanceExpeditionCamera(this.expedition, this.boss, dt);
             return;
         }

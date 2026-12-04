@@ -65,6 +65,15 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         returnTo.focus({ preventScroll: true });
     }
 
+    function retry() {
+        const previous = active;
+        if (!previous?.finished) return;
+        const isPractice = previous.practice;
+        exit();
+        if (isPractice) void start('practice');
+        else host.focus({ preventScroll: true });
+    }
+
     function leaveLobby() {
         resetMatch();
         setText(pickerStatus, '');
@@ -218,6 +227,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
             return active?.game ? active : null;
         },
         exit,
+        retry,
         leaveLobby,
     };
 }

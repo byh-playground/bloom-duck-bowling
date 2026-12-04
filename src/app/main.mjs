@@ -3,7 +3,7 @@ const progress = document.getElementById('boot-progress');
 const status = document.getElementById('boot-status');
 const retry = document.getElementById('boot-retry');
 const home = document.getElementById('home-screen');
-const labels = { modules: '게임 파일', art: '화면 준비', audio: '소리 준비' };
+const labels = { modules: '게임 파일', art: '화면 준비' };
 const loadError = '게임을 불러오지 못했어요.';
 const showcaseDemo = new URLSearchParams(location.search).get('showcaseDemo') === '1';
 if (showcaseDemo) document.documentElement.dataset.showcaseDemo = 'true';
@@ -16,7 +16,6 @@ try {
         stages: [
             { id: 'modules', weight: 2 },
             { id: 'art', weight: 1 },
-            ...(showcaseDemo ? [] : [{ id: 'audio', weight: 1 }]),
         ],
     });
     unbind = bindBootProgress(boot, {
@@ -39,8 +38,7 @@ try {
         }),
     );
 
-    if (!showcaseDemo) boot.begin('audio', 1);
-    const { audioReady, showcase } = startBowling({
+    const { showcase } = startBowling({
         showcaseDemo,
         seed: showcaseDemo ? 42 : undefined,
     });
@@ -50,9 +48,6 @@ try {
             frame: showcase.frame,
             command: (name) => runShowcaseCommand(name, showcase),
         };
-    } else {
-        await audioReady;
-        boot.advance('audio');
     }
     boot.complete();
 

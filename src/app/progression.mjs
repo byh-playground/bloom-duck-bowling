@@ -3,7 +3,14 @@ import { mapUnlocksForStage, MAX_RECORD_STAGE } from '../domain/arena.mjs';
 // Only this game's versioned record is touched. Unlocks add choices, never permanent power.
 export const PROFILE_KEY = 'physics-boss-lab:bowling:profile:v1';
 export function defaultProfile() {
-    return { version: 1, runs: 0, wins: 0, bestStage: 0, unlocks: [] };
+    return {
+        version: 1,
+        runs: 0,
+        wins: 0,
+        bestStage: 0,
+        unlocks: [],
+        introComplete: false,
+    };
 }
 const integer = (n, max = 1000000) => (Number.isSafeInteger(n) && n >= 0 ? Math.min(n, max) : 0);
 function validated(value) {
@@ -14,7 +21,9 @@ function validated(value) {
     const unlocks = [];
     if (bestStage >= 3) unlocks.push('spinner');
     unlocks.push(...mapUnlocksForStage(bestStage));
-    return { version: 1, runs, wins, bestStage, unlocks };
+    // Existing players keep their familiar start; an explicit false survives failed attempts.
+    const introComplete = value.introComplete === true || (value.introComplete === undefined && runs > 0);
+    return { version: 1, runs, wins, bestStage, unlocks, introComplete };
 }
 export function loadProfile(storage) {
     try {

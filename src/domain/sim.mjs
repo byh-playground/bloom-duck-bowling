@@ -866,7 +866,7 @@ export class BowlingGame {
             if (b.trail.length > 9) b.trail.shift();
         }
     }
-    tick(dt) {
+    tick(dt, { holdPins = false } = {}) {
         if (this.phase !== 'playing') return;
         if (this.combatClock) advanceCombatClock(this.combatClock, dt, this.realTimeScale ?? 1);
         if (this.arena.reflectors) this.restoreArenaReflectors();
@@ -902,7 +902,7 @@ export class BowlingGame {
         boss.clock -= dt;
         boss.wind = 0;
         boss.pulse = Math.max(0, boss.pulse - dt * 5);
-        if (boss.clock <= 0 && !boss.aiming && !boss.delivery) {
+        if (!holdPins && boss.clock <= 0 && !boss.aiming && !boss.delivery) {
             boss.clock = 1.4;
             const near = this.enemies
                 .filter(
@@ -937,6 +937,7 @@ export class BowlingGame {
         if (deferProjectiles) stepEnemyProjectiles(this, dt, bossPrevious, ballPrevious);
         stepPinMagnets(this, dt);
         for (const u of this.enemies) {
+            if (holdPins) continue;
             u.flash = Math.max(0, u.flash - dt);
             u.stun = Math.max(0, u.stun - dt);
             u.attackClock -= dt;
@@ -1014,7 +1015,7 @@ export class BowlingGame {
                 }
             }
         }
-        if (this.threatMode) for (const u of this.enemies) this.stepThreat(u, dt);
+        if (!holdPins && this.threatMode) for (const u of this.enemies) this.stepThreat(u, dt);
         for (const b of this.balls)
             if (!b.ready && b.life > 0) for (const u of this.enemies) this.ballContact(b, u);
         for (let i = 0; i < this.enemies.length; i++)
@@ -1025,7 +1026,7 @@ export class BowlingGame {
                 this.enemyContact(a, b);
             }
         for (const u of this.enemies) this.boundEnemy(u); // Contacts may separate a body into the rail; project again after all contacts.
-        stepBombs(this, dt);
+        if (!holdPins) stepBombs(this, dt);
         this.enemies = this.enemies.filter(
             (u) => u.deadAge < 1.3 || (u.fuse !== null && !u.exploded),
         );
