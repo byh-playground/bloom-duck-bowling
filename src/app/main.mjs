@@ -12,13 +12,9 @@ let unbind;
 try {
     const { t, localizePage } = await import('./locale.mjs');
     localizePage();
-    if (
-        !showcaseDemo &&
-        window.self === window.top &&
-        !new URLSearchParams(location.search).has('debug')
-    ) {
+    if (!showcaseDemo && !new URLSearchParams(location.search).has('debug')) {
         void import('./pwa-ui.mjs')
-            .then(({ installPwaUI }) => installPwaUI())
+            .then(({ installPwaUI }) => installPwaUI({ embedded: window.self !== window.top }))
             .catch((error) => console.warn('Duck Bowling PWA could not initialize', error));
     }
     const labels = {
