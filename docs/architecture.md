@@ -78,3 +78,9 @@ GameKit `simloop`가 고정 틱 일정, 프레임 호출, 일시정지 뒤 누�
 ## 다국어
 
 고정 GameKit dist의 `i18n`을 사용합니다. `src/app/locale.mjs`가 페이지 언어와 정적 HTML 문구를 관리합니다. UI 문구는 한국어와 영어를 함께 둔 TextPair이며 화면에서 선택합니다. `src/content/text-pairs.mjs`는 맵·오리·증강의 원본 TextPair에서 기존 한국어 진단 필드와 화면용 pair를 파생합니다. 맵 정의의 label, title, card.description 및 해당하는 locked, unlockNotice, lockedRetry, 캐릭터 label은 `{ ko, en }` 쌍을 사용합니다. 물리 시뮬레이션은 페이지 언어에 의존하지 않습니다.
+
+## PWA
+
+`tools/pwa.mjs`가 고정 GameKit PWA 생성기(`vendor/gamekit/pwa-build.mjs`)로 기존 `assets/duck-mark.svg`, `assets/duck-hero.svg`에서 manifest·PNG 아이콘·공유 이미지·동일 출처 `sw.js` 및 HTML 마커 블록을 생성합니다. 생성된 파일은 정적 배포에 커밋합니다. 게임 런타임은 생성기를 불러오지 않습니다.
+
+`src/app/pwa-ui.mjs`는 GameKit `registerPwa`에 설치 요청을 연결하고 플랫폼별 버튼/안내만 소유합니다. 시연·디버그·iframe에서는 등록하지 않습니다. 캐시 정책은 공유 서비스 워커의 네트워크 우선(동일 출처) 및 고정 GameKit 캐시 우선 계약을 그대로 사용합니다. 처음 등록 후 온라인 재방문이 필요하며, 지연 맵 카드 이미지만 제어된 방문에서 일반 요청으로 읽습니다. 자동 새로고침이나 저장 상태 변경은 하지 않습니다. `duel-ui.mjs`는 오프라인에서 친구 대전 시작만 제한하고 AI 연습과 기존 활성 경기의 연결 복구 흐름을 유지합니다.

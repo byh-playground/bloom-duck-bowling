@@ -78,9 +78,20 @@ const PAGE = LOCALE.messages({
     dash: { ko: '대시', en: 'Dash' },
     balls: { ko: '공', en: 'Balls' },
     rollAria: { ko: '오른쪽 굴리기 영역', en: 'Right roll pad' },
+    installApp: { ko: '앱 설치', en: 'Install app' },
+    offlineHome: {
+        ko: '오프라인 · 친구 대전은 인터넷 연결이 필요해요.',
+        en: 'Offline · Online duels require an internet connection.',
+    },
+    offlineDuel: {
+        ko: '친구 대전은 인터넷 연결이 필요해요. 캠페인과 AI 연습을 이용할 수 있어요.',
+        en: 'Friend duels require internet. Campaign and AI practice are available.',
+    },
 });
 export function localizePage() {
     LOCALE.applyPage(document, PAGE);
+    // The PWA generator owns the static description and social metadata.
+    document.querySelector('meta[name="description"]')?.setAttribute('content', PAGE.description());
     const intro = document.getElementById('game-intro');
     if (intro) LOCALE.applyPage(intro.content, PAGE);
 }

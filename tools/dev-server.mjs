@@ -8,6 +8,9 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const TYPES = new Map([
     ['.html', 'text/html; charset=utf-8'],
     ['.mjs', 'text/javascript; charset=utf-8'],
+    ['.js', 'text/javascript; charset=utf-8'],
+    ['.webmanifest', 'application/manifest+json; charset=utf-8'],
+    ['.png', 'image/png'],
     ['.css', 'text/css; charset=utf-8'],
     ['.svg', 'image/svg+xml'],
     ['.ogg', 'audio/ogg'],
@@ -34,8 +37,8 @@ createServer(async (request, response) => {
     if (
         !FILE.startsWith(ROOT) ||
         !TYPE ||
-        (pathname !== '/index.html' &&
-            !['src', 'styles', 'assets'].some((dir) => FILE.startsWith(ROOT + dir + sep)))
+        (!['/index.html', '/manifest.webmanifest', '/sw.js'].includes(pathname) &&
+            !['src', 'styles', 'assets', 'pwa'].some((dir) => FILE.startsWith(ROOT + dir + sep)))
     ) {
         response.writeHead(404).end();
         return;

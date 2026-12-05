@@ -3,19 +3,16 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <meta
-            name="description"
-            content="오리로 대시하고, 공을 굴려 몰려오는 핀을 쓰러뜨리세요."
-            data-i18n-content="description"
-        />
         <title data-i18n="title">덕 볼링 (Duck Bowling)</title>
-        <link rel="icon" type="image/svg+xml" href="assets/duck-mark.svg" />
+        <!-- bloom-pwa:start -->
+        <!-- bloom-pwa:end -->
         <link rel="stylesheet" href="styles/game.css" />
         <link rel="stylesheet" href="styles/front-menu.css" />
         <link rel="stylesheet" href="styles/duel.css" />
         <script type="importmap">
             {
                 "imports": {
+                    "@bloom-gamekit/pwa": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/pwa.js",
                     "@bloom-gamekit/i18n": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/i18n.js",
                     "@bloom-gamekit/boot": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/boot.js",
                     "@bloom-gamekit/audio": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/audio.js",
@@ -49,7 +46,7 @@
                         class="product-version"
                         title="게임 버전"
                         data-i18n-title="version"
-                        >0.12.1</small
+                        >0.12.2</small
                     >
                 </div>
             </section>
@@ -106,6 +103,11 @@
                             </svg>
                             <span data-i18n="settings">설정</span>
                         </button>
+                    </div>
+                    <div id="pwa-panel" class="pwa-panel" hidden>
+                        <button id="pwa-install" type="button" hidden data-i18n="installApp">앱 설치</button>
+                        <p id="pwa-status" role="status" hidden></p>
+                        <p id="pwa-offline" data-i18n="offlineHome" hidden>오프라인 · 친구 대전은 인터넷 연결이 필요해요.</p>
                     </div>
                 </div>
             </section>
@@ -178,6 +180,9 @@
                             <strong data-i18n="practice">AI 연습</strong
                             ><span data-i18n="practiceDetail">AI 오리와 바로 한 판 연습해요.</span>
                         </button>
+                        <p id="duel-offline" class="duel-status" data-i18n="offlineDuel" hidden>
+                            친구 대전은 인터넷 연결이 필요해요. 캠페인과 AI 연습을 이용할 수 있어요.
+                        </p>
                         <p id="duel-picker-status" class="duel-status" role="status"></p>
                     </div>
                     <section

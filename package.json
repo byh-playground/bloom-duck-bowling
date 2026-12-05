@@ -10,13 +10,16 @@
         "content:index": "node tools/content-index.mjs",
         "check": "node tools/content-index.mjs --check && prettier --check . && eslint .",
         "check:changed": "node tools/check-changed.mjs",
-        "test": "node --test tests/*.test.mjs"
+        "test": "node --test tests/*.test.mjs",
+        "pwa": "node tools/pwa.mjs",
+        "pwa:check": "node tools/pwa.mjs --check"
     },
     "devDependencies": {
         "@eslint/js": "9.39.5",
         "eslint": "9.39.5",
         "eslint-plugin-html": "8.2.1",
         "globals": "17.14.0",
+        "playwright": "1.63.0",
         "prettier": "3.9.10"
     }
 }
