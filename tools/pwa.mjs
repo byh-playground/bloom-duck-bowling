@@ -41,10 +41,7 @@ function patchNavigationCache(source) {
         await STORE.match(KEY, { ignoreSearch: true });
     }`,
         ],
-        [
-            `store.put(REQUEST, COPY)`,
-            `store.put(navigationCacheKey(REQUEST), COPY)`,
-        ],
+        [`store.put(REQUEST, COPY)`, `store.put(navigationCacheKey(REQUEST), COPY)`],
     ];
     for (const [before, after] of replacements) {
         if (source.split(before).length !== 2)
