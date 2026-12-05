@@ -19,3 +19,5 @@ third_party/
 assets/atlases/
 assets/generated/
 artifacts/
+sw.js
+manifest.webmanifest

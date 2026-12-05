@@ -62,11 +62,27 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
     const room = $('duel-room');
     const copy = $('duel-copy');
     const lobbyStatus = $('duel-lobby-status');
+    const offline = $('duel-offline');
+    const offlineText = t({
+        ko: '친구 대전은 인터넷 연결이 필요해요.',
+        en: 'Friend duels require an internet connection.',
+    });
     let active = null;
+    let lobbyEnabled = true;
+
+    function updateConnectivity() {
+        const connected = navigator.onLine !== false;
+        friend.disabled = !connected;
+        offline.hidden = connected;
+        host.disabled = !lobbyEnabled || !connected;
+        for (const field of join.elements) field.disabled = !lobbyEnabled || !connected;
+        if (!connected && !active && !lobby.hidden) setText(lobbyStatus, offlineText);
+        else if (connected && lobbyStatus.textContent === offlineText) setText(lobbyStatus, '');
+    }
 
     function setLobbyEnabled(enabled) {
-        host.disabled = !enabled;
-        for (const field of join.elements) field.disabled = !enabled;
+        lobbyEnabled = enabled;
+        updateConnectivity();
     }
 
     function resetMatch() {
@@ -79,6 +95,7 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
         room.textContent = '';
         setLobbyEnabled(true);
         setText(lobbyStatus, '');
+        updateConnectivity();
     }
 
     function exit() {
@@ -107,6 +124,10 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
     async function start(role, roomCode, difficulty = practiceLevel.value) {
         if (active) return;
         const isPractice = role === 'practice';
+        if (!isPractice && navigator.onLine === false) {
+            setText(lobbyStatus, offlineText);
+            return;
+        }
         const attempt = {
             abort: new AbortController(),
             controller: null,
@@ -271,6 +292,9 @@ export function installDuelUI({ onEnter, onFrame, onStopInput, onResult, onExit 
                 );
         }
     });
+    window.addEventListener('online', updateConnectivity);
+    window.addEventListener('offline', updateConnectivity);
+    updateConnectivity();
     window.addEventListener('pagehide', () => {
         if (active?.game) exit();
         else leaveLobby();

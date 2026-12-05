@@ -307,3 +307,10 @@
     color: var(--duck-ink);
     font: inherit;
 }
+
+.duel-picker button:disabled,
+.duel-lobby button:disabled,
+.duel-lobby input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

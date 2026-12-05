@@ -7,6 +7,7 @@ export default [
         ignores: [
             '**/node_modules/**',
             'src/content/index.mjs',
+            'sw.js',
             '**/dist/**',
             '**/build/**',
             '**/vendor/**',

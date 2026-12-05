@@ -480,3 +480,25 @@
         box-shadow: 0 0 0 1px var(--duck-border);
     }
 }
+
+.pwa-panel {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+.pwa-panel button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--duck-border);
+    border-radius: 12px;
+    color: var(--duck-action-ink);
+    background: var(--duck-button);
+    font-weight: 700;
+}
+.pwa-panel p {
+    margin: 0;
+    color: var(--duck-muted-ink);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+}
