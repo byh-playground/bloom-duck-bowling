@@ -19,13 +19,23 @@
       ])
     );
   });
+  // Static app shells use a single latest cache entry per path, not per locale query.
+  function navigationCacheKey(request) {
+    if (request.mode !== "navigate") return request;
+    const address = new URL(request.url);
+    address.search = "";
+    address.hash = "";
+    if (address.pathname.endsWith("/")) address.pathname += "index.html";
+    return address.href;
+  }
   async function offline(request, error) {
     const STORE = await caches.open(RUNTIME);
     const NAVIGATE = request.mode === "navigate";
-    let response = await STORE.match(request, { ignoreSearch: NAVIGATE });
-    const ADDRESS = new URL(request.url);
-    if (!response && NAVIGATE && ADDRESS.pathname.endsWith("/")) {
-      response = await STORE.match(new URL("index.html", ADDRESS).href);
+    const KEY = navigationCacheKey(request);
+    let response = await STORE.match(KEY);
+    if (!response && NAVIGATE) {
+      response = await STORE.match(request, { ignoreSearch: true }) ||
+        await STORE.match(KEY, { ignoreSearch: true });
     }
     if (!response) {
       throw error;
@@ -42,7 +52,7 @@
     }
     if (response.status === 200) {
       const COPY = response.clone();
-      event.waitUntil(caches.open(RUNTIME).then((store) => store.put(REQUEST, COPY)));
+      event.waitUntil(caches.open(RUNTIME).then((store) => store.put(navigationCacheKey(REQUEST), COPY)));
     }
     return response;
   }

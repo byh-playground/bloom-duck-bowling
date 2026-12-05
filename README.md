@@ -67,3 +67,5 @@ npm run pwa:check
 ```
 
 게임 이름, 색, 기존 아이콘·공유 이미지 원본 또는 GameKit PWA 생성기를 변경했을 때만 다시 생성합니다. Playwright Chromium 버전에 따라 PNG 바이트가 달라질 수 있으므로 동일 버전/OS로 확인합니다. 브라우저 모듈과 생성기 모두 GameKit dist commit `68456934188ff73905d6de0597b8733eec1641eb`를 사용합니다.
+
+GameKit의 [PWA 탐색 캐시 이슈 #271](https://github.com/byh-playground/bloom-gamekit/issues/271)이 해결된 dist를 사용하기 전까지 생성기에서 탐색 URL을 쿼리 없는 단일 HTML 키로 정규화하는 호환 보정을 적용합니다. vendor 원본의 고정 해시는 그대로 검사하며 일반 자산과 GameKit CDN 캐시 규칙은 변경하지 않습니다.

@@ -84,3 +84,5 @@ GameKit `simloop`가 고정 틱 일정, 프레임 호출, 일시정지 뒤 누�
 `tools/pwa.mjs`가 고정 GameKit PWA 생성기(`vendor/gamekit/pwa-build.mjs`)로 기존 `assets/duck-mark.svg`, `assets/duck-hero.svg`에서 manifest·PNG 아이콘·공유 이미지·동일 출처 `sw.js` 및 HTML 마커 블록을 생성합니다. 생성된 파일은 정적 배포에 커밋합니다. 게임 런타임은 생성기를 불러오지 않습니다.
 
 `src/app/pwa-ui.mjs`는 GameKit `registerPwa`에 설치 요청을 연결하고 플랫폼별 버튼/안내만 소유합니다. 시연·디버그·iframe에서는 등록하지 않습니다. 캐시 정책은 공유 서비스 워커의 네트워크 우선(동일 출처) 및 고정 GameKit 캐시 우선 계약을 그대로 사용합니다. 처음 등록 후 온라인 재방문이 필요하며, 지연 맵 카드 이미지만 제어된 방문에서 일반 요청으로 읽습니다. 자동 새로고침이나 저장 상태 변경은 하지 않습니다. `duel-ui.mjs`는 오프라인에서 친구 대전 시작만 제한하고 AI 연습과 기존 활성 경기의 연결 복구 흐름을 유지합니다.
+
+정적 HTML 탐색 키는 언어 쿼리와 폴더/index.html 주소를 하나로 정규화해 마지막 성공한 온라인 HTML을 오프라인에서 선택합니다. 이는 [GameKit #271](https://github.com/byh-playground/bloom-gamekit/issues/271)의 배포 전 호환 보정이며 `tools/pwa.mjs`에서 해시 검증 후 동일하게 생성합니다. 업스트림 수정 dist로 갱신할 때 보정을 제거합니다.
