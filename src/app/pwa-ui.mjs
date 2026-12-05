@@ -6,7 +6,7 @@ const OFFLINE_TIP = {
     en: 'After installing, open the game once more online to enable offline play.',
 };
 
-export function installPwaUI() {
+export function installPwaUI({ embedded = false } = {}) {
     const panel = document.getElementById('pwa-panel');
     const button = document.getElementById('pwa-install');
     const status = document.getElementById('pwa-status');
@@ -15,6 +15,7 @@ export function installPwaUI() {
     const ios =
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(navigator.userAgent);
     const controller = navigator.serviceWorker;
     let installed = false;
     let installing = false;
@@ -26,14 +27,16 @@ export function installPwaUI() {
     function render() {
         const runningAsApp = installed || standalone.matches || navigator.standalone === true;
         const connected = navigator.onLine !== false;
-        button.hidden = runningAsApp || installing || !connected || !(pwa?.installable || ios);
+        // The button is also the entry point for manual installation help.
+        button.hidden = runningAsApp;
+        button.disabled = installing;
         status.hidden = !status.textContent;
         offline.hidden = connected;
         panel.hidden = button.hidden && status.hidden && offline.hidden;
     }
 
     function prepareMapArt() {
-        if (!controller?.controller || navigator.onLine === false) return;
+        if (embedded || !controller?.controller || navigator.onLine === false) return;
         // Map cards are lazy images. Read them through the shared runtime-cache policy
         // during a controlled visit, so an offline run does not lose the selection art.
         for (const route of ROUTES)
@@ -43,8 +46,9 @@ export function installPwaUI() {
     // The offline banner must still work if the optional install runtime was not cached.
     // An existing worker already serves the offline page; no registration request is needed.
     async function registerWhenOnline() {
-        if (disposed || registering || pwa || navigator.onLine === false) return;
+        if (embedded || disposed || registering || pwa || navigator.onLine === false) return;
         registering = true;
+        registrationFailed = false;
         try {
             const { registerPwa } = await import('@bloom-gamekit/pwa');
             if (disposed) return;
@@ -65,19 +69,38 @@ export function installPwaUI() {
         }
     }
 
+    function showInstallHelp() {
+        if (navigator.onLine === false) {
+            status.textContent = t({
+                ko: '인터넷에 연결한 뒤 앱 설치를 다시 눌러 주세요.',
+                en: 'Connect to the internet, then try installing again.',
+            });
+        } else if (ios) {
+            status.textContent = t({
+                ko: 'Safari에서 열고 공유 메뉴 → 홈 화면에 추가를 선택하세요. 웹 앱으로 열기 옵션이 있으면 켜 주세요.',
+                en: 'Open in Safari, then Share → Add to Home Screen. Enable Open as Web App if available.',
+            });
+        } else if (android) {
+            status.textContent = t({
+                ko: 'Chrome에서 열고 우측 상단 ⋮ → 홈 화면에 추가 또는 앱 설치를 선택하세요.',
+                en: 'Open in Chrome, then ⋮ → Add to Home screen or Install app.',
+            });
+        } else {
+            status.textContent = t({
+                ko: 'Chrome에서 열고 주소창의 설치 아이콘 또는 ⋮ → 전송, 저장, 공유 → 페이지를 앱으로 설치를 선택하세요.',
+                en: 'Open in Chrome and use the address-bar install icon or ⋮ → Cast, save, and share → Install page as app.',
+            });
+        }
+        render();
+    }
+
     async function onInstall() {
         if (installing || installed || standalone.matches || navigator.standalone === true) return;
-        if (!pwa?.installable) {
-            if (ios) {
-                status.textContent =
-                    t({
-                        ko: '공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.',
-                        en: 'Open the Share menu and choose Add to Home Screen.',
-                    }) + (registrationFailed ? '' : ' ' + t(OFFLINE_TIP));
-            }
-            render();
+        if (embedded || navigator.onLine === false || !pwa?.installable) {
+            showInstallHelp();
             return;
         }
+        status.textContent = '';
         installing = true;
         render();
         try {
@@ -88,10 +111,7 @@ export function installPwaUI() {
             }
         } catch (error) {
             console.warn('Duck Bowling installation failed', error);
-            status.textContent = t({
-                ko: '브라우저 메뉴에서 앱 설치를 다시 시도하세요.',
-                en: 'Try installing again from your browser menu.',
-            });
+            showInstallHelp();
         } finally {
             installing = false;
             render();
