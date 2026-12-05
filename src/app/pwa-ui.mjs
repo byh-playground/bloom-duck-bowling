@@ -13,7 +13,8 @@ export function installPwaUI() {
     const status = document.getElementById('pwa-status');
     const offline = document.getElementById('pwa-offline');
     const standalone = matchMedia('(display-mode: standalone)');
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    const ios =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const controller = navigator.serviceWorker;
     let installed = false;
@@ -50,10 +51,11 @@ export function installPwaUI() {
         if (installing || installed || standalone.matches || navigator.standalone === true) return;
         if (!pwa.installable) {
             if (ios) {
-                status.textContent = t({
-                    ko: '공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.',
-                    en: 'Open the Share menu and choose Add to Home Screen.',
-                }) + (registrationFailed ? '' : ' ' + t(OFFLINE_TIP));
+                status.textContent =
+                    t({
+                        ko: '공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.',
+                        en: 'Open the Share menu and choose Add to Home Screen.',
+                    }) + (registrationFailed ? '' : ' ' + t(OFFLINE_TIP));
             }
             render();
             return;

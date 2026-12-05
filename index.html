@@ -5,6 +5,29 @@
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <title data-i18n="title">덕 볼링 (Duck Bowling)</title>
         <!-- bloom-pwa:start -->
+        <link rel="manifest" href="manifest.webmanifest" />
+        <meta name="theme-color" content="#e8e9d8" />
+        <meta
+            name="description"
+            content="Dash as a duck and roll bowling balls to knock down incoming pins."
+        />
+        <link rel="icon" type="image/png" sizes="192x192" href="pwa/icon-192.png" />
+        <link rel="apple-touch-icon" href="pwa/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="Duck Bowling" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://byh-playground.github.io/bloom-duck-bowling/" />
+        <meta property="og:title" content="Duck Bowling" />
+        <meta
+            property="og:description"
+            content="Dash as a duck and roll bowling balls to knock down incoming pins."
+        />
+        <meta
+            property="og:image"
+            content="https://byh-playground.github.io/bloom-duck-bowling/pwa/share.png"
+        />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <!-- bloom-pwa:end -->
         <link rel="stylesheet" href="styles/game.css" />
         <link rel="stylesheet" href="styles/front-menu.css" />
@@ -105,9 +128,13 @@
                         </button>
                     </div>
                     <div id="pwa-panel" class="pwa-panel" hidden>
-                        <button id="pwa-install" type="button" hidden data-i18n="installApp">앱 설치</button>
+                        <button id="pwa-install" type="button" hidden data-i18n="installApp">
+                            앱 설치
+                        </button>
                         <p id="pwa-status" role="status" hidden></p>
-                        <p id="pwa-offline" data-i18n="offlineHome" hidden>오프라인 · 친구 대전은 인터넷 연결이 필요해요.</p>
+                        <p id="pwa-offline" data-i18n="offlineHome" hidden>
+                            오프라인 · 친구 대전은 인터넷 연결이 필요해요.
+                        </p>
                     </div>
                 </div>
             </section>
