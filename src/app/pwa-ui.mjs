@@ -1,4 +1,3 @@
-import { registerPwa } from '@bloom-gamekit/pwa';
 import { ROUTES } from '../domain/arena.mjs';
 import { t } from './locale.mjs';
 
@@ -20,11 +19,14 @@ export function installPwaUI() {
     let installed = false;
     let installing = false;
     let registrationFailed = false;
+    let registering = false;
+    let disposed = false;
+    let pwa = null;
 
     function render() {
         const runningAsApp = installed || standalone.matches || navigator.standalone === true;
         const connected = navigator.onLine !== false;
-        button.hidden = runningAsApp || installing || !connected || !(pwa.installable || ios);
+        button.hidden = runningAsApp || installing || !connected || !(pwa?.installable || ios);
         status.hidden = !status.textContent;
         offline.hidden = connected;
         panel.hidden = button.hidden && status.hidden && offline.hidden;
@@ -38,18 +40,34 @@ export function installPwaUI() {
             void fetch(route.card.src, { cache: 'no-cache' }).catch(() => {});
     }
 
-    const pwa = registerPwa({
-        serviceWorker: './sw.js',
-        onInstallable: render,
-        onError(error) {
+    // The offline banner must still work if the optional install runtime was not cached.
+    // An existing worker already serves the offline page; no registration request is needed.
+    async function registerWhenOnline() {
+        if (disposed || registering || pwa || navigator.onLine === false) return;
+        registering = true;
+        try {
+            const { registerPwa } = await import('@bloom-gamekit/pwa');
+            if (disposed) return;
+            pwa = registerPwa({
+                serviceWorker: './sw.js',
+                onInstallable: render,
+                onError(error) {
+                    registrationFailed = true;
+                    console.warn('Duck Bowling PWA registration failed', error);
+                },
+            });
+        } catch (error) {
             registrationFailed = true;
-            console.warn('Duck Bowling PWA registration failed', error);
-        },
-    });
+            console.warn('Duck Bowling PWA runtime unavailable', error);
+        } finally {
+            registering = false;
+            if (!disposed) render();
+        }
+    }
 
     async function onInstall() {
         if (installing || installed || standalone.matches || navigator.standalone === true) return;
-        if (!pwa.installable) {
+        if (!pwa?.installable) {
             if (ios) {
                 status.textContent =
                     t({
@@ -87,10 +105,12 @@ export function installPwaUI() {
     function onOnline() {
         render();
         prepareMapArt();
+        void registerWhenOnline();
     }
     function dispose(event) {
         if (event.persisted) return;
-        pwa.dispose();
+        disposed = true;
+        pwa?.dispose();
         button.removeEventListener('click', onInstall);
         window.removeEventListener('appinstalled', onInstalled);
         window.removeEventListener('online', onOnline);
@@ -109,4 +129,5 @@ export function installPwaUI() {
     window.addEventListener('pagehide', dispose);
     render();
     prepareMapArt();
+    void registerWhenOnline();
 }
