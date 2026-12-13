@@ -1,0 +1,22 @@
+{
+    "name": "bloom-duck-bowling",
+    "versionFrom": {
+        "type": "html-id",
+        "file": "index.html",
+        "id": "product-version"
+    },
+    "itch": {
+        "include": [
+            "index.html",
+            "manifest.webmanifest",
+            "sw.js",
+            "src",
+            "styles",
+            "assets",
+            "pwa"
+        ],
+        "vendor": {
+            "mode": "jsdelivr-importmap"
+        }
+    }
+}
