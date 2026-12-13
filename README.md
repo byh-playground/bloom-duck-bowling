@@ -46,6 +46,15 @@ npm test
 
 GitHub Pages가 `main` 브랜치 루트의 HTML·ES 모듈·CSS 원본을 별도 빌드 없이 배포합니다. Nightly 태그는 소스 시점을 표시하며 Pages 배포와 별개입니다. Pages 배포는 Stable 승격을 뜻하지 않습니다.
 
+## itch.io HTML5 패키징
+
+로컬 `C:\projects\bloom-duck-bowling`과 `C:\projects\bloom-publisher`를 나란히 둔 뒤 게임 레포에서 `npm run build:itch`를 실행합니다. GitHub Actions에서도 동일한 명령으로 ZIP을 생성합니다.
+
+- [패키징 사용법·출시 검수 기준](docs/itch.md)
+- [출시 ZIP 자동 생성 (GitHub Actions)](https://github.com/byh-playground/bloom-duck-bowling/actions/workflows/itch-package.yml)
+
+ZIP 산출물 생성은 itch.io **업로드 또는 공개**와 별개입니다. 기존 GitHub Pages 배포나 게임 실행 소스는 변경되지 않습니다.
+
 ## 언어
 
 한국어·영어를 지원합니다. 첫 접속은 브라우저 언어를 따르고, 지원하지 않는 언어는 영어를 사용합니다. `?lang=ko` / `?lang=en` 주소 또는 홈 설정의 언어 선택을 사용하세요. 소개 시연은 기록·언어 저장을 변경하지 않습니다.

@@ -1,0 +1,82 @@
+name: itch.io HTML5 package
+
+on:
+    pull_request:
+        paths:
+            - '.github/workflows/itch-package.yml'
+            - 'package.json'
+            - 'bloom-publisher.json'
+            - 'index.html'
+            - 'manifest.webmanifest'
+            - 'sw.js'
+            - 'src/**'
+            - 'styles/**'
+            - 'assets/**'
+            - 'pwa/**'
+    push:
+        branches: [main]
+        paths:
+            - '.github/workflows/itch-package.yml'
+            - 'package.json'
+            - 'bloom-publisher.json'
+            - 'index.html'
+            - 'manifest.webmanifest'
+            - 'sw.js'
+            - 'src/**'
+            - 'styles/**'
+            - 'assets/**'
+            - 'pwa/**'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    package:
+        runs-on: ubuntu-latest
+        timeout-minutes: 12
+        steps:
+            - name: Checkout Duck Bowling (sibling folder)
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  path: bloom-duck-bowling
+                  persist-credentials: false
+            - name: Checkout pinned Publisher (sibling folder)
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: byh-playground/bloom-publisher
+                  ref: 0803c2f4c28039651ed1964309bf36c780b590f9
+                  path: bloom-publisher
+                  persist-credentials: false
+            - name: Setup Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: '22'
+            - name: Record source commits
+              run: |
+                  git -C bloom-duck-bowling rev-parse HEAD
+                  git -C bloom-publisher rev-parse HEAD
+            - name: Build via consumer npm command
+              working-directory: bloom-duck-bowling
+              run: npm run build:itch
+            - name: Inspect and verify itch HTML5 package
+              working-directory: bloom-duck-bowling
+              run: |
+                  test "$(find dist/bloom-publisher -maxdepth 1 -name '*.zip' | wc -l)" -eq 1
+                  ZIP="$(find dist/bloom-publisher -maxdepth 1 -name '*.zip' -print -quit)"
+                  REPORT="$(find dist/bloom-publisher -maxdepth 1 -name '*.report.json' -print -quit)"
+                  test -s "$ZIP"
+                  test -s "$REPORT"
+                  test -s dist/bloom-publisher/itch/index.html
+                  node ../bloom-publisher/bin/bloom-publisher.mjs inspect "$ZIP" > /dev/null
+                  node -e "const r=JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8')); if(!r.version || !r.fileCount || r.vendored<9) process.exit(1); console.log('files',r.fileCount,'vendored',r.vendored,'version',r.version)" "$REPORT"
+                  sha256sum "$ZIP"
+            - name: Upload candidate ZIP and report (not published)
+              uses: actions/upload-artifact@v4
+              with:
+                  name: bloom-duck-bowling-itch-candidate
+                  path: |
+                      bloom-duck-bowling/dist/bloom-publisher/*.zip
+                      bloom-duck-bowling/dist/bloom-publisher/*.report.json
+                  if-no-files-found: error
+                  retention-days: 14
