@@ -18,6 +18,7 @@ C:\projects\
 cd C:\projects
 git clone https://github.com/byh-playground/bloom-publisher.git
 cd bloom-duck-bowling
+# README의 .browser-kit 준비 후 실행
 npm run build:itch
 ```
 
@@ -25,16 +26,17 @@ Publisher 폴더가 이미 있으면 clone을 생략한다. 명령은 **덕볼�
 
 ## 게임 버전 SSOT
 
-게임 버전의 원본은 `index.html` 안의 `#product-version` 텍스트다. `bloom-publisher.json`에서 `versionFrom`으로 읽는다. 현재 `0.12.3`이며 패키징 코드만 변경하므로 게임 버전을 올리지 않는다. 누락·중복·잘못된 버전 표기는 즉시 실패한다.
+게임 버전의 원본은 `index.html` 안의 `#product-version` 텍스트다. `bloom-publisher.json`에서 `versionFrom`으로 읽는다. 브라우저 배포와 로딩 변경을 반영한 제품 버전은 `0.12.4`이다. 누락·중복·잘못된 버전 표기는 즉시 실패한다.
 
 ## 실행 파일과 의존성
 
-- `index.html`, `manifest.webmanifest`, `sw.js`, `src/`, `styles/`, `assets/`, `pwa/`를 포함한다.
+- `npm run build:itch`는 [README](../README.md)의 GameKit 도구로 `dist/pages`에 준비한 게임을 패키징한다.
+- `gamekit-app/`, `gamekit-release.json`, `index.html`, `manifest.webmanifest`, `sw.js`, `src/`, `styles/`, `assets/`, `pwa/`를 포함한다.
 - jsDelivr import map의 GameKit은 소스 `68456934188ff73905d6de0597b8733eec1641eb`에 고정돼 있다. Publisher는 이를 `vendor/`로 로컬화한다.
 - 덕볼링에는 각 CDN 파일의 별도 SHA-256 lock 파일이 없어서 Publisher의 `Unpinned CDN dependency` 경고가 발생할 수 있다. 경고를 숨기지 않고 리포트로 남긴다.
 - 기존 iframe 감지 코드가 PWA 등록을 생략하며 GitHub Pages 실행에는 영향을 주지 않는다.
 
-산출물은 `dist/bloom-publisher/bloom-duck-bowling-itch-0.12.3.zip`과 같은 경로의 `.report.json`이다. `dist/`는 Git에서 제외한다.
+산출물은 `dist/pages/dist/bloom-publisher/bloom-duck-bowling-itch-0.12.4.zip`과 같은 경로의 `.report.json`이다. `dist/`는 Git에서 제외한다.
 
 ## GitHub Actions
 
@@ -73,4 +75,4 @@ Dash across the arena as a duck, aim your bowling ball, and chain satisfying pin
 
 **Feedback request:** What was confusing in the first minute? Which throw or knockdown felt the best? What would make you play another round?
 
-**Credits:** Music: *Head in the Sand (seamless loop)* by congusbongus, CC0; see `assets/audio/CREDITS.md`. Accurately disclose generative-AI-created material using the itch.io AI Disclosure section.
+**Credits:** Music: _Head in the Sand (seamless loop)_ by congusbongus, CC0; see `assets/audio/CREDITS.md`. Accurately disclose generative-AI-created material using the itch.io AI Disclosure section.

@@ -9,6 +9,8 @@ on:
             - 'index.html'
             - 'manifest.webmanifest'
             - 'sw.js'
+            - 'tools/build-pages.mjs'
+            - 'tools/browser.json'
             - 'src/**'
             - 'styles/**'
             - 'assets/**'
@@ -22,6 +24,8 @@ on:
             - 'index.html'
             - 'manifest.webmanifest'
             - 'sw.js'
+            - 'tools/build-pages.mjs'
+            - 'tools/browser.json'
             - 'src/**'
             - 'styles/**'
             - 'assets/**'
@@ -52,6 +56,18 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: '22'
+            - name: Install pinned GameKit browser build and loader
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              with:
+                  repository: byh-playground/bloom-gamekit
+                  ref: v0.69.13
+                  path: bloom-duck-bowling/.browser-kit
+                  sparse-checkout-cone-mode: false
+                  sparse-checkout: |
+                      /browser-build.mjs
+                      /browser-loader.js
+                  persist-credentials: false
+            - run: npm install --prefix bloom-duck-bowling/.browser-kit --ignore-scripts --no-package-lock --no-save --no-audit --no-fund esbuild@0.28.2
             - name: Record source commits
               run: |
                   git -C bloom-duck-bowling rev-parse HEAD
@@ -62,12 +78,12 @@ jobs:
             - name: Inspect and verify itch HTML5 package
               working-directory: bloom-duck-bowling
               run: |
-                  test "$(find dist/bloom-publisher -maxdepth 1 -name '*.zip' | wc -l)" -eq 1
-                  ZIP="$(find dist/bloom-publisher -maxdepth 1 -name '*.zip' -print -quit)"
-                  REPORT="$(find dist/bloom-publisher -maxdepth 1 -name '*.report.json' -print -quit)"
+                  test "$(find dist/pages/dist/bloom-publisher -maxdepth 1 -name '*.zip' | wc -l)" -eq 1
+                  ZIP="$(find dist/pages/dist/bloom-publisher -maxdepth 1 -name '*.zip' -print -quit)"
+                  REPORT="$(find dist/pages/dist/bloom-publisher -maxdepth 1 -name '*.report.json' -print -quit)"
                   test -s "$ZIP"
                   test -s "$REPORT"
-                  test -s dist/bloom-publisher/itch/index.html
+                  test -s dist/pages/dist/bloom-publisher/itch/index.html
                   node ../bloom-publisher/bin/bloom-publisher.mjs inspect "$ZIP" > /dev/null
                   node -e "const r=JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8')); if(!r.version || !r.fileCount || r.vendored<9) process.exit(1); console.log('files',r.fileCount,'vendored',r.vendored,'version',r.version)" "$REPORT"
                   sha256sum "$ZIP"
@@ -76,7 +92,7 @@ jobs:
               with:
                   name: bloom-duck-bowling-itch-candidate
                   path: |
-                      bloom-duck-bowling/dist/bloom-publisher/*.zip
-                      bloom-duck-bowling/dist/bloom-publisher/*.report.json
+                      bloom-duck-bowling/dist/pages/dist/bloom-publisher/*.zip
+                      bloom-duck-bowling/dist/pages/dist/bloom-publisher/*.report.json
                   if-no-files-found: error
                   retention-days: 14

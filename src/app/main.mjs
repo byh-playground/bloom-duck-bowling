@@ -75,6 +75,7 @@ try {
             .catch((error) => console.warn('Duck Bowling showcase could not load', error));
     }
 } catch (error) {
+    globalThis.BloomGameLoader?.reportFailure(error);
     if (boot) boot.fail(error);
     else status.textContent = loadError;
     progress.hidden = true;

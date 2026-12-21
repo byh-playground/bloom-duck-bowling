@@ -10,7 +10,7 @@ Node.js 22 이상에서 다음 명령을 실행하고 터미널에 표시된 주
 npm run dev
 ```
 
-실행 전에 패키지를 설치할 필요가 없습니다. 브라우저가 저장소 루트의 `index.html`, `src/`, `styles/`, `assets/`를 그대로 읽습니다. 별도 번들과 백엔드는 없습니다. 브라우저는 `index.html`의 import map에 고정된 GameKit 모듈을 jsDelivr에서 읽으므로 처음 실행할 때 인터넷 연결이 필요합니다. ES 모듈이므로 파일을 더블클릭하는 대신 HTTP 서버로 여세요.
+실행 전에 패키지를 설치할 필요가 없습니다. 브라우저가 저장소 루트의 `index.html`, `src/`, `styles/`, `assets/`를 그대로 읽습니다. 개발 서버에는 별도 번들과 백엔드가 필요하지 않습니다. 브라우저는 `index.html`의 import map에 고정된 GameKit 모듈을 jsDelivr에서 읽으므로 처음 실행할 때 인터넷 연결이 필요합니다. ES 모듈이므로 파일을 더블클릭하는 대신 HTTP 서버로 여세요.
 
 - **초기 로딩:** 진행률은 게임 모듈과 홈 이미지 준비가 끝날 때 갱신됩니다. 배경음은 별도로 준비하며 홈 진입을 막지 않습니다. 로딩과 홈 화면에서 게임 버전을 확인할 수 있습니다.
 - **홈 시연:** 화면 너비를 채우는 타이틀 장면에서 숲길 연쇄 타격, 대시와 공 회수, 폭풍 길 훅 투구가 3초씩 반복됩니다. 기기에서 동작 줄이기를 켜면 정지 그림을 표시합니다.
@@ -44,7 +44,7 @@ npm test
 
 [덕 볼링 플레이](https://byh-playground.github.io/bloom-duck-bowling/)
 
-GitHub Pages가 `main` 브랜치 루트의 HTML·ES 모듈·CSS 원본을 별도 빌드 없이 배포합니다. Nightly 태그는 소스 시점을 표시하며 Pages 배포와 별개입니다. Pages 배포는 Stable 승격을 뜻하지 않습니다.
+GitHub Actions가 `main`에서 검증한 GameKit 산출물을 Pages에 배포합니다. Nightly 태그는 소스 시점을 표시하며 Pages 배포와 별개입니다. Pages 배포는 Stable 승격을 뜻하지 않습니다.
 
 ## itch.io HTML5 패키징
 
@@ -64,7 +64,7 @@ ZIP 산출물 생성은 itch.io **업로드 또는 공개**와 별개입니다. 
 - HTTPS(GitHub Pages) 또는 localhost에서 앱 설치를 지원합니다. 홈의 **앱 설치**는 독립 실행 중이거나 현재 세션에서 설치 완료를 확인한 경우를 제외하고 항상 표시합니다. 설치 이벤트가 있으면 네이티브 설치 창을 열고, 없거나 설치가 차단된 브라우저에서는 Chrome 또는 Safari의 메뉴를 안내합니다. 오프라인에서는 연결 후 다시 시도하도록 안내합니다. 일반 iframe은 설치 방법만 안내하며 SW를 새로 등록하지 않습니다. 시연·디버그 화면에는 설치 UI를 표시하지 않습니다.
 - GameKit PWA는 최초 등록 뒤 **온라인으로 한 번 더 열어 캐시를 채운 뒤** 오프라인에서 마지막으로 읽은 게임을 실행합니다. 캠페인과 AI 연습은 네트워크 없이 동작하고 친구 대전은 인터넷 연결이 필요합니다. 미리 읽지 않은 지연 자산이나 브라우저가 제거한 캐시는 오프라인에 없을 수 있습니다.
 - 온라인으로 새로 열거나 새로고침할 때 최신 파일을 읽습니다. 진행 중인 판을 강제 새로고침하지 않습니다. 기록과 설정은 기존 브라우저 저장소에 보존되며, PWA 설치·다른 브라우저 간 저장소 공유는 플랫폼 정책에 따릅니다.
-- 배포에는 루트 `manifest.webmanifest`, `sw.js`, `pwa/`도 포함합니다. GameKit이 생성한 결과를 커밋하므로 실제 게임 실행/배포에 생성 단계는 필요하지 않습니다.
+- 배포에는 루트 `manifest.webmanifest`, `sw.js`, `pwa/`도 포함합니다. GameKit이 생성한 결과를 커밋하므로 로컬 원본 실행에는 생성 단계가 필요하지 않습니다.
 
 PWA 생성기(개발 전용):
 
@@ -78,3 +78,14 @@ npm run pwa:check
 게임 이름, 색, 기존 아이콘·공유 이미지 원본 또는 GameKit PWA 생성기를 변경했을 때만 다시 생성합니다. Playwright Chromium 버전에 따라 PNG 바이트가 달라질 수 있으므로 동일 버전/OS로 확인합니다. 브라우저 모듈과 생성기 모두 GameKit dist commit `68456934188ff73905d6de0597b8733eec1641eb`를 사용합니다.
 
 GameKit의 [PWA 탐색 캐시 이슈 #271](https://github.com/byh-playground/bloom-gamekit/issues/271)이 해결된 dist를 사용하기 전까지 생성기에서 탐색 URL을 쿼리 없는 단일 HTML 키로 정규화하는 호환 보정을 적용합니다. vendor 원본의 고정 해시는 그대로 검사하며 일반 자산과 GameKit CDN 캐시 규칙은 변경하지 않습니다.
+
+## 브라우저 배포 검증
+
+PM-016에 따라 Pages는 GameKit v0.69.13로 브라우저 모듈을 묶고 공통 로더를 삽입한 뒤 배포 파일을 검사합니다. 배포 폴더를 새로 준비한 후 검사에 통과한 결과만 게시합니다. 소스 개발 서버에서는 원본 모듈을 직접 실행할 수 있습니다.
+
+로컬에서는 GameKit의 같은 태그에서 `browser-build.mjs`와 `browser-loader.js`를 `.browser-kit/`에 준비한 뒤 아래 명령을 실행합니다.
+
+```sh
+npm install --prefix .browser-kit --ignore-scripts --no-package-lock --no-save esbuild@0.28.2
+npm run build:pages
+```
