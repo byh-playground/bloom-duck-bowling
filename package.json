@@ -2,6 +2,9 @@
     "name": "bloom-duck-bowling",
     "private": true,
     "type": "module",
+    "imports": {
+        "#gamekit/*": "./vendor/gamekit/*.js"
+    },
     "engines": {
         "node": ">=22"
     },

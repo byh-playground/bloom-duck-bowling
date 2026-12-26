@@ -29,21 +29,153 @@
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <!-- bloom-pwa:end -->
-        <link rel="stylesheet" href="styles/game.css" />
-        <link rel="stylesheet" href="styles/front-menu.css" />
-        <link rel="stylesheet" href="styles/duel.css" />
+        <link
+            rel="stylesheet"
+            href="./styles/game.css?release=c7e6b4fb742ab742a4a4d79f"
+            integrity="sha256-I1ms/Y2q3W4P4IF4gO6ErEYxUkNthozIBetyKtEuPqQ="
+        />
+        <link
+            rel="stylesheet"
+            href="./styles/front-menu.css?release=c7e6b4fb742ab742a4a4d79f"
+            integrity="sha256-ZWezvp0LFZN6wTVbYssbW70b49AnNrINQ7/hazpOHsE="
+        />
+        <link
+            rel="stylesheet"
+            href="./styles/duel.css?release=c7e6b4fb742ab742a4a4d79f"
+            integrity="sha256-d3Acg0bqc4Zn3JDW/V1CabhcmjNJM12VjGg7mCkmV2M="
+        />
         <script type="importmap">
             {
                 "imports": {
-                    "@bloom-gamekit/pwa": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/pwa.js",
-                    "@bloom-gamekit/i18n": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/i18n.js",
-                    "@bloom-gamekit/boot": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/boot.js",
-                    "@bloom-gamekit/audio": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/audio.js",
-                    "@bloom-gamekit/scenario": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/scenario.js",
-                    "@bloom-gamekit/deterministic": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/deterministic.js",
-                    "@bloom-gamekit/rollback": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/rollback.js",
-                    "@bloom-gamekit/transport": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/transport.js",
-                    "@bloom-gamekit/simloop": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@68456934188ff73905d6de0597b8733eec1641eb/simloop.js"
+                    "@bloom-gamekit/pwa": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/pwa.js",
+                    "@bloom-gamekit/i18n": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/i18n.js",
+                    "@bloom-gamekit/boot": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/boot.js",
+                    "@bloom-gamekit/audio": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/audio.js",
+                    "@bloom-gamekit/scenario": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/scenario.js",
+                    "@bloom-gamekit/deterministic": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/deterministic.js",
+                    "@bloom-gamekit/rollback": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/rollback.js",
+                    "@bloom-gamekit/transport": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/transport.js",
+                    "@bloom-gamekit/simloop": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/simloop.js",
+                    "#gamekit/motion": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/motion.js",
+                    "#gamekit/kinematics": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/kinematics.js",
+                    "./src/app/app.mjs": "./src/app/app.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/augment-guide.mjs": "./src/app/augment-guide.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/campaign-hud.mjs": "./src/app/campaign-hud.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/duel-network.mjs": "./src/app/duel-network.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/duel-practice.mjs": "./src/app/duel-practice.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/duel-ui.mjs": "./src/app/duel-ui.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/first-run.mjs": "./src/app/first-run.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/front-menu.mjs": "./src/app/front-menu.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/home-motion.mjs": "./src/app/home-motion.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/home-showcase.mjs": "./src/app/home-showcase.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/locale.mjs": "./src/app/locale.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/main.mjs": "./src/app/main.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/progression.mjs": "./src/app/progression.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/pwa-ui.mjs": "./src/app/pwa-ui.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/showcase-program.mjs": "./src/app/showcase-program.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/app/showcase.mjs": "./src/app/showcase.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/content/bowlers/duck.mjs": "./src/content/bowlers/duck.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/content/index.mjs": "./src/content/index.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/content/maps/grove.mjs": "./src/content/maps/grove.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/content/maps/storm.mjs": "./src/content/maps/storm.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/content/text-pairs.mjs": "./src/content/text-pairs.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/arena.mjs": "./src/domain/arena.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/ball-bag.mjs": "./src/domain/ball-bag.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/ball-vault.mjs": "./src/domain/ball-vault.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/bowler.mjs": "./src/domain/bowler.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/bowlers.mjs": "./src/domain/bowlers.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/campaign.mjs": "./src/domain/campaign.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/combat-clock.mjs": "./src/domain/combat-clock.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/combos.mjs": "./src/domain/combos.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/duck-recoil.mjs": "./src/domain/duck-recoil.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/duel-bot.mjs": "./src/domain/duel-bot.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/duel-pins.mjs": "./src/domain/duel-pins.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/duel-spawn.mjs": "./src/domain/duel-spawn.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/duel.mjs": "./src/domain/duel.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/dynamics.mjs": "./src/domain/dynamics.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/enemies.mjs": "./src/domain/enemies.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/expedition.mjs": "./src/domain/expedition.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/extra-augments.mjs": "./src/domain/extra-augments.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/locomotion.mjs": "./src/domain/locomotion.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/pin-blast.mjs": "./src/domain/pin-blast.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/pin-formation.mjs": "./src/domain/pin-formation.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/pin-projectiles.mjs": "./src/domain/pin-projectiles.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/random.mjs": "./src/domain/random.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/scoring.mjs": "./src/domain/scoring.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/sim.mjs": "./src/domain/sim.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/terrain.mjs": "./src/domain/terrain.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/domain/timing.mjs": "./src/domain/timing.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/input/input.mjs": "./src/input/input.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/input/movement-input.mjs": "./src/input/movement-input.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/audio.mjs": "./src/presentation/audio.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/camera.mjs": "./src/presentation/camera.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/duel-view.mjs": "./src/presentation/duel-view.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/expedition-landscape.mjs": "./src/presentation/expedition-landscape.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/pin-threat-render.mjs": "./src/presentation/pin-threat-render.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/reflector.mjs": "./src/presentation/reflector.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/render.mjs": "./src/presentation/render.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/storm-landscape.mjs": "./src/presentation/storm-landscape.mjs?release=c7e6b4fb742ab742a4a4d79f",
+                    "./src/presentation/throw-pad.mjs": "./src/presentation/throw-pad.mjs?release=c7e6b4fb742ab742a4a4d79f"
+                },
+                "integrity": {
+                    "./src/app/app.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-V4vjgbCa1v8sSJha0A3F/5CK2ESPRSiUNe0BfeaBnC4=",
+                    "./src/app/augment-guide.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-jdFF4BochlgF3JYh87rx14GBvwFQ+OEzTJ735/qZS5s=",
+                    "./src/app/campaign-hud.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-ro3be2SV8YmqSoe/cLAQy+M4VPFgQuL4piuhfKjlk1E=",
+                    "./src/app/duel-network.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-gTVzAIoJBYm109VkL+/JvIx0VwCYZTVGRqX8T1dk9Xk=",
+                    "./src/app/duel-practice.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-c/v1aES7vi8hIFk0rCdqSKDCzjbYvUoPFciVXsZ2j20=",
+                    "./src/app/duel-ui.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-byijVVww+WIe4KeD9N4HKDsnBNlLfMUomQYjBLw/eiw=",
+                    "./src/app/first-run.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-YX/lPqfm9k4KLZ6SQ7hg1MJ7B692wGIA2rC6zXZ/jaI=",
+                    "./src/app/front-menu.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-IrIP1cYG8esYclEgVJLxFhKQ3gQaLZGolxnET+PDZWE=",
+                    "./src/app/home-motion.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-E5rN8jhiqt7vlzdDGhmn2tw/3BfoRo5grzYj1fX+qr0=",
+                    "./src/app/home-showcase.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-j6u/eRulnq8jX960jkDJku/ZW/fJeWfJGf6luCZhtQk=",
+                    "./src/app/locale.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-aBKN4yj9SdYkBZyX/8GRnG4mCxXL8w3AGrxlMHslgEc=",
+                    "./src/app/main.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-eEkxaVfcyj1Kyk+zIFoISPADcbyatzvuzY8xJnjo/QM=",
+                    "./src/app/progression.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-3uAeRQnIBlMh3xUf2I8NvtWmq4xcVY1l1C5Y8juRl/8=",
+                    "./src/app/pwa-ui.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-BkMQOaz4SvwDEoOj2eyXaYIBiBU2W1EgYeMYAYiD9NI=",
+                    "./src/app/showcase-program.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-JuRRZZTiHjY8e3EQ7etvkSzMULp6AYt7AsIcUYXINgw=",
+                    "./src/app/showcase.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-wqJzk92RaHg6pIxhd7+y3hyTdpvXGN0UyrQobtRDn/E=",
+                    "./src/content/bowlers/duck.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-4ULDuiZ20WJt8PY5ZHMrOFmrIq2iiRRYkzYEl5EgykQ=",
+                    "./src/content/index.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-hHDxDzXsJzALvndb2h5plp+KmMNFql5c8CA1rvwF2tM=",
+                    "./src/content/maps/grove.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-QDgWc/LTqswP2VPSw6G3cs1nAMP8254CyFe+PsKLPuE=",
+                    "./src/content/maps/storm.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-nC5Id+XsgwExtT5ZbllBd98eTJ1sYLHscJF9/Jk5mEw=",
+                    "./src/content/text-pairs.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-DwYHnghuDC24JJTF0IOA1yNqS2zPQRpRLxFAtfgnkfM=",
+                    "./src/domain/arena.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-zScfsjtPB6Qvdowx2I3rbeVWwJdQUcozmY/5PvT4MXs=",
+                    "./src/domain/ball-bag.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-JEsYvDRVhW9F2RtHU1NgD0LBIeIs3YDUdk77mSPqmiA=",
+                    "./src/domain/ball-vault.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-DEZG31DWMXpnjbIDv+zh2xTnjGwRdjv7uShWnTuUNYc=",
+                    "./src/domain/bowler.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-t5XFltx5XCWm4nMzkJm0aN184JoqYk5gNPQZ1SrAanM=",
+                    "./src/domain/bowlers.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-0LV7shk+TIqJEs6S0ph9gQyQi7gNgvxZsdRAKnnGHIc=",
+                    "./src/domain/campaign.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-1yhe+OVR4Z0NecshZJmJn3vWDcohhzEwTRVr82OsSOw=",
+                    "./src/domain/combat-clock.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-s9WrmpU1VsfMNtxDzAt//M0zxbbiobcdM0Xg5ZMLJvk=",
+                    "./src/domain/combos.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-z+UMvi9uCOezYNl7kgwSSRf4jY1Cp2cEVSRPu1IuNwI=",
+                    "./src/domain/duck-recoil.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-WEvEPJF3JPr7uZRgNC+gEb/KCHuYVD3JQmZ7s1Kd6Sc=",
+                    "./src/domain/duel-bot.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-OpP4j1s3pt7ORhQ43ZMPteWQyOcgcGFtRg0v4czr67I=",
+                    "./src/domain/duel-pins.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-dwSY6ogaR2qoL+XUv0XdSTCjV3e5Xo6x5z7Vrp7iuUY=",
+                    "./src/domain/duel-spawn.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-Z9dW0Gsn96gYofX7HQuzCptZtqtRgyduSbQPq96gSzQ=",
+                    "./src/domain/duel.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-HqXDZIuKrUxpuDWo4qVkwkpkaIq+ACCP8koOiT96Bhg=",
+                    "./src/domain/dynamics.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-mDOFQ538GMc0qnAzFK0un1PQIX+VceVfyOeuLd4W98U=",
+                    "./src/domain/enemies.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-BtUo+9ZVaKok5QoWrRHyApCFUm4PIu/PhxLBXeiV9n8=",
+                    "./src/domain/expedition.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-cDnLFSQFHC6vwdaoDlRguWiRz0+6SGElAWh3YOgZvvM=",
+                    "./src/domain/extra-augments.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-yQp9YmfBZUQfSRAbFHsIpJgkHpweyRj8ZrdGWSPNP24=",
+                    "./src/domain/locomotion.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-HpXFnPAA0V3ZkrhprHJNScn/Ff7sRs4GWJYblYYLHjc=",
+                    "./src/domain/pin-blast.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-FTXP0WMIoe3DWBz5x5SdotRF/H/lR5zbW6XMYinpziw=",
+                    "./src/domain/pin-formation.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-aeIF6jqHMvziXl9MnsTR8QM9tUkYC7Rymiuha/JXgew=",
+                    "./src/domain/pin-projectiles.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-NBntgMwnWl0K0viu2g35kTpkNGu/f9YF/u+hucifhLQ=",
+                    "./src/domain/random.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-FgpDWTezeLaTVkmeuOLQTjP5vpMH0QEzq4WjiCuTDLs=",
+                    "./src/domain/scoring.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-uBAkE2o6RKARWf+WCu0kDPlYfAuS8IQrIyvF6XVEd7w=",
+                    "./src/domain/sim.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-Rj/tKlWWwmllYQhvyq8A7hj0lW+Br9hbClMlTEFMpEs=",
+                    "./src/domain/terrain.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-HsH8taeURW+4kWVVFU5QeghsFrDle/gYSqBhnDxQpUE=",
+                    "./src/domain/timing.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-9nTJWm0O7wV71+PdZEKo0w0YBfxRlAQi4EOPbrVJwPw=",
+                    "./src/input/input.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-W92tAsczkF7io0Hu8Z8NXQFf4glcwUy2XNRAVi5hQPY=",
+                    "./src/input/movement-input.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-Zsr/qfMhKzGM107h6MhOAEdCKtk8al89/dZD+/ewUGM=",
+                    "./src/presentation/audio.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-Yh0f8omQB7g9gIeEzXz1T9kRyIoowjghBOTPQVzflII=",
+                    "./src/presentation/camera.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-T7wb/GCUDVDCm9p/bfXI9Vwv5FWbmqV/ulGGmR81aMw=",
+                    "./src/presentation/duel-view.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-UMJv4t/qKFPGbR1Vy68xE3SWHZpVYSg1gmax4tmR0CA=",
+                    "./src/presentation/expedition-landscape.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-MMQuZlXWRh+74Hc9bhGsb2tLa7MKtD0i4XPBGcsmcZw=",
+                    "./src/presentation/pin-threat-render.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-OxgE4izoztR3cJwMM16Qhc5MsVRWh+7YNr9LvOrkyeE=",
+                    "./src/presentation/reflector.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-X6kPmJ80jJxzBf6KCB2rinDc0vgFxBQztCzs2FbDl+g=",
+                    "./src/presentation/render.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-k0eZJfmpJslEmMIE40UKOlwhZresZfoyA/XmayYCzjU=",
+                    "./src/presentation/storm-landscape.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-TwMfbcENcCSovQlQ6hqNbyNDtRQQYov5acynb0hX0e8=",
+                    "./src/presentation/throw-pad.mjs?release=c7e6b4fb742ab742a4a4d79f": "sha256-KLTqGAA+uW6IxqnNZdJwjV0/JhcYVglEvtc1KRNTgWA="
                 }
             }
         </script>
@@ -69,7 +201,7 @@
                         class="product-version"
                         title="게임 버전"
                         data-i18n-title="version"
-                        >0.12.4</small
+                        >0.12.5</small
                     >
                 </div>
             </section>
@@ -428,6 +560,10 @@
             </template>
             <output id="summary" hidden></output>
         </main>
-        <script type="module" src="src/app/main.mjs"></script>
+        <script
+            type="module"
+            src="./src/app/main.mjs?release=c7e6b4fb742ab742a4a4d79f"
+            integrity="sha256-eEkxaVfcyj1Kyk+zIFoISPADcbyatzvuzY8xJnjo/QM="
+        ></script>
     </body>
 </html>

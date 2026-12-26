@@ -1,9 +1,17 @@
+import { gravity } from '#gamekit/motion';
 import { resolveReflectors } from './terrain.mjs';
 import { COMBAT_BEAT_MS, deadlineMs, remainingMs } from './combat-clock.mjs';
 import { MANUAL } from './locomotion.mjs';
 import { PIN_BLAST } from './pin-blast.mjs';
 
 export const BODY_GRAVITY = 640; // Same constant acceleration as airborne pins.
+// GameKit integrates Y in milliseconds. Our court uses Z and seconds.
+export function advanceBodyHeight(body, dt) {
+    const vertical = { y: body.z, vy: body.vz };
+    gravity(vertical, -BODY_GRAVITY, dt * 1000);
+    body.z = vertical.y;
+    body.vz = vertical.vy;
+}
 const TURN = Math.PI * 2;
 export const DUCK_RECOIL = Object.freeze({
     controlLockMs: COMBAT_BEAT_MS * 0.2,
@@ -117,8 +125,7 @@ export function stepDuckRecoil(g, dt) {
         g.lastBodyWall = { x: b.x, y: b.y, sides: hits, time: g.time };
     }
     if (!r.landed) {
-        r.vz -= BODY_GRAVITY * dt;
-        r.z += r.vz * dt;
+        advanceBodyHeight(r, dt);
         r.roll += r.omega * dt;
         if (r.z <= 0) {
             r.z = 0;

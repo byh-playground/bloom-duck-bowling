@@ -75,13 +75,13 @@ npm run pwa
 npm run pwa:check
 ```
 
-게임 이름, 색, 기존 아이콘·공유 이미지 원본 또는 GameKit PWA 생성기를 변경했을 때만 다시 생성합니다. Playwright Chromium 버전에 따라 PNG 바이트가 달라질 수 있으므로 동일 버전/OS로 확인합니다. 브라우저 모듈과 생성기 모두 GameKit dist commit `68456934188ff73905d6de0597b8733eec1641eb`를 사용합니다.
+모듈·스타일·아이콘·공유 이미지·생성기를 변경한 뒤에는 PWA를 다시 생성해 HTML의 릴리스 URL과 무결성 해시를 갱신합니다. Playwright Chromium 버전에 따라 PNG 바이트가 달라질 수 있으므로 동일 버전/OS로 확인합니다. 브라우저 모듈과 생성기는 GameKit 0.74.0 배포 커밋 `3f44007cd696ad207b4f31e05f2bb0e53efbe5a3`를 사용합니다. Node 테스트는 브라우저 import map의 `#gamekit/` 모듈과 동일한 배포 파일을 `vendor/gamekit/`에서 읽습니다. 버전 변경 시 두 경로를 함께 갱신합니다.
 
 GameKit의 [PWA 탐색 캐시 이슈 #271](https://github.com/byh-playground/bloom-gamekit/issues/271)이 해결된 dist를 사용하기 전까지 생성기에서 탐색 URL을 쿼리 없는 단일 HTML 키로 정규화하는 호환 보정을 적용합니다. vendor 원본의 고정 해시는 그대로 검사하며 일반 자산과 GameKit CDN 캐시 규칙은 변경하지 않습니다.
 
 ## 브라우저 배포 검증
 
-PM-016에 따라 Pages는 GameKit v0.69.13로 브라우저 모듈을 묶고 공통 로더를 삽입한 뒤 배포 파일을 검사합니다. 배포 폴더를 새로 준비한 후 검사에 통과한 결과만 게시합니다. 소스 개발 서버에서는 원본 모듈을 직접 실행할 수 있습니다.
+PM-016에 따라 Pages는 GameKit v0.74.0으로 브라우저 모듈을 묶고 공통 로더를 삽입한 뒤 배포 파일을 검사합니다. 배포 폴더를 새로 준비한 후 검사에 통과한 결과만 게시합니다. 소스 개발 서버에서는 원본 모듈을 직접 실행할 수 있습니다.
 
 로컬에서는 GameKit의 같은 태그에서 `browser-build.mjs`와 `browser-loader.js`를 `.browser-kit/`에 준비한 뒤 아래 명령을 실행합니다.
 

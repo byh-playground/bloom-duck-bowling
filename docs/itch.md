@@ -26,13 +26,13 @@ Publisher 폴더가 이미 있으면 clone을 생략한다. 명령은 **덕볼�
 
 ## 게임 버전 SSOT
 
-게임 버전의 원본은 `index.html` 안의 `#product-version` 텍스트다. `bloom-publisher.json`에서 `versionFrom`으로 읽는다. 브라우저 배포와 로딩 변경을 반영한 제품 버전은 `0.12.4`이다. 누락·중복·잘못된 버전 표기는 즉시 실패한다.
+게임 버전의 원본은 `index.html` 안의 `#product-version` 텍스트다. `bloom-publisher.json`에서 `versionFrom`으로 읽는다. 누락·중복·잘못된 버전 표기는 즉시 실패한다.
 
 ## 실행 파일과 의존성
 
 - `npm run build:itch`는 [README](../README.md)의 GameKit 도구로 `dist/pages`에 준비한 게임을 패키징한다.
 - `gamekit-app/`, `gamekit-release.json`, `index.html`, `manifest.webmanifest`, `sw.js`, `src/`, `styles/`, `assets/`, `pwa/`를 포함한다.
-- jsDelivr import map의 GameKit은 소스 `68456934188ff73905d6de0597b8733eec1641eb`에 고정돼 있다. Publisher는 이를 `vendor/`로 로컬화한다.
+- jsDelivr import map의 GameKit은 소스 `3f44007cd696ad207b4f31e05f2bb0e53efbe5a3`에 고정돼 있다. Publisher는 이를 `vendor/`로 로컬화한다.
 - 덕볼링에는 각 CDN 파일의 별도 SHA-256 lock 파일이 없어서 Publisher의 `Unpinned CDN dependency` 경고가 발생할 수 있다. 경고를 숨기지 않고 리포트로 남긴다.
 - 기존 iframe 감지 코드가 PWA 등록을 생략하며 GitHub Pages 실행에는 영향을 주지 않는다.
 

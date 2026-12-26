@@ -22,7 +22,7 @@ import { stepPinProjectileThreat, stepEnemyProjectiles } from './pin-projectiles
 import { PIN_BLAST, isRegularPinBlast, stepPinBlast } from './pin-blast.mjs';
 import { DUCK_COMBAT, advanceCombatClock, deadlineMs, remainingMs } from './combat-clock.mjs';
 import {
-    BODY_GRAVITY,
+    advanceBodyHeight,
     duckDashOpen,
     duckAimOpen,
     startDuckRecoil,
@@ -943,8 +943,7 @@ export class BowlingGame {
             u.attackClock -= dt;
             if (u.hp <= 0) u.deadAge += dt;
             if (u.z > 0 || u.vz > 0) {
-                u.vz -= BODY_GRAVITY * dt;
-                u.z += u.vz * dt;
+                advanceBodyHeight(u, dt);
                 u.angle += u.spin * dt;
                 if (u.z <= 0) {
                     u.z = 0;
