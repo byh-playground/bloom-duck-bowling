@@ -1,3 +1,4 @@
+import { solveTwoBone } from '#gamekit/kinematics';
 import { clampRollPoint } from './dynamics.mjs';
 // Shared world-space skeleton: the visible hand and physical ball use the same pose.
 export const SWING_TIME = 0.22,
@@ -33,6 +34,21 @@ export function bowlerRecoilPoint(b, p) {
         x: b.x + rolled * nx - across * ny,
         y: b.y + rolled * ny + across * nx,
         z: pivot + (recoil.z || 0) + up * cos - along * sin,
+    };
+}
+// Retain the folded wing near the body. As the wrist extends across the outward
+// pole, ease into IK. Zero weight on the pole prevents elbow flips near walls.
+function throwingElbow(shoulder, hand, folded, dx, dy) {
+    const forward = (hand.x - shoulder.x) * dx + (hand.y - shoulder.y) * dy;
+    const rise = hand.z - shoulder.z;
+    const extension = clamp((Math.hypot(forward, rise) - 16) / 78, 0, 1);
+    if (!extension) return folded;
+    const weight = extension * extension * (3 - 2 * extension);
+    const { joint } = solveTwoBone(shoulder, hand, { x: -dy, y: dx, z: 0 }, 50);
+    return {
+        x: mix(folded.x, joint.x, weight),
+        y: mix(folded.y, joint.y, weight),
+        z: mix(folded.z, joint.z, weight),
     };
 }
 export function bowlerPose(b) {
@@ -96,6 +112,14 @@ export function bowlerPose(b) {
             ballRadius,
             b.arena,
         );
+    const shoulder = p(38 - 12 * drive, 19 * drive, 75 - 25 * drive);
+    // The ball owns the wrist. Bend the throwing wing outwards without feeding IK into release.
+    const folded = p(
+        side + 12 - 8 * drive,
+        f * 0.48 + 7 * drive,
+        Math.max(36, (75 + z) * 0.5 - 18 * drive),
+    );
+    const elbow = phase === 'idle' ? folded : throwingElbow(shoulder, hand, folded, dx, dy);
     return {
         face,
         power,
@@ -104,12 +128,8 @@ export function bowlerPose(b) {
         progress,
         drive,
         body: p(0, lean * 32, 52 - 19 * drive),
-        shoulder: p(38 - 12 * drive, 19 * drive, 75 - 25 * drive),
-        elbow: p(
-            side + 12 - 8 * drive,
-            f * 0.48 + 7 * drive,
-            Math.max(36, (75 + z) * 0.5 - 18 * drive),
-        ),
+        shoulder,
+        elbow,
         hand,
         leadFoot: p(
             -24 + 7 * drive,

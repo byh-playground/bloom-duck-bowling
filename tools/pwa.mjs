@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 // The builder and browser runtime share the immutable GameKit dist commit in index.html.
-const expectedHash = 'f4f213c2bec77e4cce2c6fa64434d127b09d382f75b487c9a55750bac1bea80f';
+const expectedHash = 'd9d8ac0cf89eb8d977e74eb105af270b814b1e9f204c6a90d8d52eb7b99917ff';
 const builder = await readFile(new URL('../vendor/gamekit/pwa-build.mjs', import.meta.url));
 if (createHash('sha256').update(builder).digest('hex') !== expectedHash)
     throw new Error('Pinned GameKit PWA builder checksum mismatch');

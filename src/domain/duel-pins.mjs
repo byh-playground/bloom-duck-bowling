@@ -1,5 +1,5 @@
 import { advanceCombatClock, combatClock } from './combat-clock.mjs';
-import { BODY_GRAVITY } from './duck-recoil.mjs';
+import { advanceBodyHeight } from './duck-recoil.mjs';
 import { planDuelSpawn } from './duel-spawn.mjs';
 import { ENEMY_TYPES, configureEnemy, flagSupport, ignite, specialDrive } from './enemies.mjs';
 import { stepPinBlast } from './pin-blast.mjs';
@@ -177,8 +177,7 @@ function movePin(pin, a, dt) {
 }
 
 function airborne(pin, world, dt) {
-    pin.vz -= BODY_GRAVITY * dt;
-    pin.z += pin.vz * dt;
+    advanceBodyHeight(pin, dt);
     pin.angle += pin.spin * dt;
     if (!pin.projectileHop) {
         const scale = Math.exp(-0.75 * dt);
